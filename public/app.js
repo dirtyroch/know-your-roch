@@ -35,6 +35,10 @@
       judge: new Set(),
     },
     installEvent: null,
+    chatOpen: false,
+    chatSeen: 0,
+    howto: false,
+    double: false,
   };
 
   function loadSession() {
@@ -69,9 +73,10 @@
   }
 
   function paintKey(s) {
-    const ids = s.players.map((p) => p.id + (p.connected ? '1' : '0') + p.nickname).join(',');
+    const ids = s.players.map((p) => p.id + (p.connected ? '1' : '0') + p.nickname + p.emoji + p.color).join(',');
     const answered = s.round && s.round.yourAnswer != null ? '1' : '0';
-    const round = s.round ? `${s.phase}:${s.round.index}:${s.round.question.id}:${answered}` : s.phase;
+    const rev = s.round && s.round.reveal ? `${s.round.reveal.yourVote || ''}:${s.round.reveal.guesses.map((g) => g.votes).join('.')}` : '';
+    const round = s.round ? `${s.phase}:${s.round.index}:${s.round.question.id}:${answered}:${s.round.yourDouble ? 1 : 0}:${rev}` : s.phase;
     const settings = s.phase === 'lobby'
       ? `${s.settings.categories.join('.')}:${s.settings.roundsPerPlayer}:${s.settings.pace}:${s.customs.count}:${s.customs.mine.length}`
       : '';
@@ -83,6 +88,7 @@
     const key = `${s.round.index}:${s.round.question.id}`;
     if (store.draft.roundKey === key) return;
     store.draft.roundKey = key;
+    store.double = false;
     const q = s.round.question;
     const mine = s.round.yourAnswer;
     store.draft.text = q.type === 'text' && mine != null ? mine : '';
@@ -96,9 +102,10 @@
   function soundbar() {
     const reactions = window.REACTIONS || [];
     const muted = window.Sfx && Sfx.muted;
+    const musicOff = window.Sfx && !Sfx.musicOn;
     return `<div class="soundbar" role="toolbar" aria-label="Reactions">${reactions.map((r) =>
       `<button type="button" class="react" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('')
-    }<button type="button" class="react" data-act="mute" aria-label="${muted ? 'Unmute sounds' : 'Mute sounds'}" aria-pressed="${muted ? 'true' : 'false'}">${muted ? '🔇' : '🔊'}</button></div>`;
+    }<button type="button" class="react" data-act="mute" aria-label="${muted ? 'Unmute sounds' : 'Mute sounds'}" aria-pressed="${muted ? 'true' : 'false'}">${muted ? '🔇' : '🔊'}</button><button type="button" class="react" data-act="music" aria-label="${musicOff ? 'Turn music on' : 'Turn music off'}" aria-pressed="${musicOff ? 'false' : 'true'}">${musicOff ? '🎶' : '🎵'}</button></div>`;
   }
 
   function shell(s) {
@@ -106,6 +113,10 @@
     return `<header class="topbar">
       <img class="top-mascot" src="/mascot.svg" alt="">
       <div><strong>${esc(s.gameName || cfg.name)}</strong><div class="sub">${esc(s.phase === 'lobby' ? 'Lobby' : phaseLabel(s))}</div></div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-act="howto" aria-label="How to play">❓</button>
+        ${s.role !== 'tv' ? '<button type="button" class="icon-btn" data-act="chat" aria-label="Room chat">💬' + (chatUnread(s) ? '<span class="badge">' + chatUnread(s) + '</span>' : '') + '</button>' : ''}
+      </div>
       <div class="timer" ${showTimer ? '' : 'hidden'}>
         <div class="timer-track"><div data-timer-bar></div></div>
         <span data-timer>0</span>
@@ -135,6 +146,7 @@
         <button class="btn" type="button" data-act="goto" data-screen="create">Host a room</button>
         <button class="btn secondary" type="button" data-act="goto" data-screen="join">Join with a code</button>
         <button class="btn ghost" type="button" data-act="goto" data-screen="tv">Open a big screen</button>
+        <button class="btn ghost" type="button" data-act="howto">❓ How to play</button>
       </div>
       ${saved && saved.code ? `<div class="card rejoin"><b>Jump back in</b><p>${esc(saved.nickname || 'You')} in room ${esc(saved.code)}</p><button class="btn" type="button" data-act="rejoin">Rejoin</button></div>` : ''}
       <p class="install" id="install-slot">${installCopy()}</p>
@@ -214,6 +226,7 @@
         </li>`).join('') || '<li>Waiting for phones…</li>'}</ul>
         <p class="hint">Same nickname on refresh hops back into your seat. Need ${s.limits.minPlayers} to start. Up to ${s.limits.maxPlayers}.</p>
       </section>
+      ${s.role === 'tv' ? '' : lookCard(s)}
       ${host ? settingsCard(s) : `<section class="card"><h2>Waiting on the host</h2><p>${esc((s.players.find((p) => p.host) || {}).nickname || 'The host')} picks the categories.</p></section>`}
       ${s.role === 'tv' ? '' : customCard(s)}
       <button class="btn ghost" type="button" data-act="leave" style="margin-top:8px">Leave</button>
@@ -307,11 +320,20 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       controls = `<div class="${grid}">${optionButtons(q, store.draft.choice)}</div>
         <button class="btn" type="button" data-act="lock" style="margin-top:12px">Lock in</button>`;
     }
-    const note = s.round.youAreHot
-      ? 'This stays secret until the reveal.'
+    const group = !!s.round.group;
+    const canBet = !locked && (group || !s.round.youAreHot);
+    const dbl = s.round.yourDouble || store.double;
+    const betBtn = canBet ? `<button type="button" class="btn double ${dbl ? 'on' : ''}" data-act="double" aria-pressed="${dbl ? 'true' : 'false'}">🎲 Double Down${dbl ? ' · ON' : ''}<small>Right: 2× points · Wrong: −${50 * (s.round.multiplier || 1)} (never below 0)</small></button>` : '';
+    if (locked && s.round.yourDouble) controls += '<p class="bet-note">🎲 You doubled down!</p>';
+    controls += betBtn;
+    const note = group
+      ? 'Everyone answers, even the hot seat. Match the majority to score!'
+      : s.round.youAreHot
+      ? 'This stays secret until the reveal. You score +50 for every guesser you fool.'
       : `Guess what ${esc(s.round.hotSeat.nickname)} will say.`;
     return `${shell(s)}<main class="main">
       ${scoreStrip(s)}
+      ${bannerBlock(s)}
       ${questionBlock(s)}
       <p class="you-note">${note}</p>
       <div class="card">${controls}</div>
@@ -343,6 +365,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
   function tvAnswer(s) {
     return `${shell(s)}<main class="main">
       ${scoreStrip(s)}
+      ${bannerBlock(s)}
       ${questionBlock(s)}
       <p class="you-note">Phones are answering. Nothing secret shows up here yet.</p>
       ${waiting(s)}
@@ -383,13 +406,18 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const cards = rev.guesses.map((g, i) => `<article class="guess-card ${g.correct ? 'correct' : 'miss'}" style="--i:${i}">
       <div class="who">${g.emoji || ''} ${esc(g.nickname)}</div>
       <div class="said">${esc(g.label)}</div>
-      <div class="pts">${g.correct ? `+${g.points}` : 'miss'}${g.bonus ? ` · streak +${g.bonus}` : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
+      <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.bonus ? ` · streak +${g.bonus}` : ''}${g.doubled ? ' · 🎲 2×' : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
+      ${voteRow(s, g)}
     </article>`).join('');
+    const hotLine = rev.hot ? `<div class="hot-score">🎭 ${esc(rev.hot.nickname)} (hot seat) fooled ${rev.hot.fooled} · +${rev.hot.gain}</div>` : '';
     return `${shell(s)}<main class="main">
       <div class="stage play" id="stage">
+        ${bannerBlock(s)}
         ${questionBlock(s)}
         ${cards}
-        <div class="truth"><span>${esc(s.round.hotSeat.nickname)} said</span><strong>${esc(rev.truthLabel)}</strong></div>
+        <div class="truth"><span>${rev.group ? 'The majority picked' : `${esc(s.round.hotSeat.nickname)} said`}</span><strong>${esc(rev.truthLabel)}</strong></div>
+        ${hotLine}
+        ${voteHint(s)}
       </div>
       ${s.role !== 'tv' ? customCard(s, true) : ''}
       ${s.you === s.hostId ? '<button class="btn" type="button" data-act="next">Next round</button>' : ''}
@@ -408,7 +436,8 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       <p class="eyebrow">That is the game</p>
       <h2 class="prompt">The podium</h2>
       <div class="podium">${block(2, 'second')}${block(1, 'first')}${block(3, 'third')}</div>
-      <section class="card"><h2>Knows You Best</h2>${awards}</section>
+      ${specialAwards(s)}
+      <section class="card"><h2>💛 Knows You Best</h2>${awards}</section>
       ${s.you === s.hostId ? '<button class="btn" type="button" data-act="again">Play again</button>' : '<p class="hint">The host can start another round.</p>'}
       <button class="btn ghost" type="button" data-act="leave">Leave</button>
     </main>${soundbar()}`;
@@ -416,6 +445,10 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
 
   function renderRoom(s) {
     document.body.classList.toggle('tv', s.role === 'tv');
+    setTimeout(() => paintOverlays(s), 0);
+    return roomScreen(s) ;
+  }
+  function roomScreen(s) {
     if (s.phase === 'lobby') return lobby(s);
     if (s.phase === 'answer') return answer(s);
     if (s.phase === 'judge') return judge(s);
@@ -440,6 +473,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       store.paintKey = '';
       app.innerHTML = renderLocal();
       bindCustomForm();
+      paintOverlays(null);
       return;
     }
     syncDraft(s);
@@ -608,6 +642,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const btn = event.target.closest('[data-act]');
     if (!btn) return;
     const act = btn.dataset.act;
+    if (act === 'howto') { store.howto = true; paintOverlays(store.state); return; }
     if (act === 'goto') {
       readFields();
       store.screen = btn.dataset.screen;
@@ -648,6 +683,37 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       document.querySelectorAll('.opt').forEach((el) => el.classList.toggle('on', el === btn));
       return;
     }
+    if (act === 'howto-close') { if (btn.classList.contains('modal-back') && event.target !== btn) return; store.howto = false; paintOverlays(store.state); return; }
+    if (act === 'chat') {
+      store.chatOpen = !store.chatOpen;
+      if (store.state) store.chatSeen = (store.state.chat || []).length;
+      paintOverlays(store.state);
+      const b = document.querySelector('[data-act="chat"] .badge'); if (b && store.chatOpen) b.remove();
+      return;
+    }
+    if (act === 'avatar') return socket.emit('look', { emoji: btn.dataset.emoji });
+    if (act === 'color') return socket.emit('look', { color: btn.dataset.color });
+    if (act === 'double') {
+      const on = !btn.classList.contains('on');
+      store.double = on;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.firstChild.textContent = on ? '🎲 Double Down · ON' : '🎲 Double Down';
+      return;
+    }
+    if (act === 'vote') {
+      const rev = store.state.round && store.state.round.reveal;
+      const id = rev && rev.yourVote === btn.dataset.id ? null : btn.dataset.id;
+      socket.emit('vote', id);
+      if (window.Sfx) Sfx.vote();
+      return;
+    }
+    if (act === 'music' && window.Sfx) {
+      const on = Sfx.toggleMusic();
+      btn.textContent = on ? '🎵' : '🎶';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      return;
+    }
     if (act === 'lock') return lockIn();
     if (act === 'unlock') return socket.emit('unlock', {}, (res) => { if (res && res.error) toast(res.error); });
     if (act === 'mark') {
@@ -675,6 +741,20 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     }
   });
 
+  document.addEventListener('click', (event) => {
+    const host = document.getElementById('overlays');
+    if (!host || !host.contains(event.target)) return;
+    const btn = event.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'howto-close') { if (btn.classList.contains('modal-back') && event.target !== btn) return; store.howto = false; paintOverlays(store.state); }
+    if (act === 'chat') { store.chatOpen = false; paintOverlays(store.state); }
+    if (act === 'react') { socket.emit('react', btn.dataset.id); if (window.Sfx) Sfx.unlock(); }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && store.howto) { store.howto = false; paintOverlays(store.state); }
+  });
+
   app.addEventListener('input', (event) => {
     const field = event.target.dataset.field;
     if (field === 'text') store.draft.text = event.target.value;
@@ -689,7 +769,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
 
   function lockIn() {
     const value = currentValue();
-    socket.emit('answer', { value }, (res) => {
+    socket.emit('answer', { value, double: !!store.double }, (res) => {
       if (res && res.error) toast(res.error);
       else if (window.Sfx && !Sfx.muted) Sfx.lock();
     });
@@ -812,6 +892,8 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       saveSession({ playerId: s.you, nickname: nick || (loadSession() || {}).nickname, code: s.code });
     }
     render();
+    if (window.Sfx) Sfx.startMusic();
+    if (store.chatOpen) paintOverlays(s);
     if (prev && prev !== s.phase && s.phase === 'final' && window.Sfx && !Sfx.muted) Sfx.winner();
     if (prev && prev !== s.phase && s.phase === 'answer' && window.Sfx && !Sfx.muted) Sfx.pop();
   });
@@ -848,6 +930,129 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     store.paintKey = '';
     boot();
   });
+
+
+  // ---------- Party-show additions ----------
+  function chatUnread(s) {
+    const n = (s.chat || []).length;
+    return store.chatOpen ? 0 : Math.max(0, n - store.chatSeen);
+  }
+
+  function bannerBlock(s) {
+    const r = s.round;
+    if (!r) return '';
+    const out = [];
+    if (r.twist === 'double') out.push('<div class="banner twist">✨ TWIST · DOUBLE POINTS</div>');
+    if (r.twist === 'majority') out.push('<div class="banner twist">✨ TWIST · MAJORITY RULES<div class="banner-sub">Everyone answers. Match the majority to score!</div></div>');
+    if (r.twist === 'challenge') out.push('<div class="banner twist">✨ TWIST · FAMILY CHALLENGE<div class="banner-sub">Everyone votes for someone in the room. Go with the crowd!</div></div>');
+    if (r.finalLap) out.push('<div class="banner final">🏁 FINAL LAP · 2× POINTS</div>');
+    return out.length ? `<div class="banners">${out.join('')}</div>` : '';
+  }
+
+  function lookCard(s) {
+    const me = s.players.find((p) => p.id === s.you);
+    if (!me || !s.looks) return '';
+    const avatars = s.looks.avatars.map((e) => `<button type="button" class="pick-emoji ${me.emoji === e ? 'on' : ''}" data-act="avatar" data-emoji="${esc(e)}" aria-label="Avatar ${esc(e)}" aria-pressed="${me.emoji === e}">${e}</button>`).join('');
+    const colors = s.looks.colors.map((c) => `<button type="button" class="pick-color ${me.color === c ? 'on' : ''}" data-act="color" data-color="${esc(c)}" style="background:${esc(c)}" aria-label="Color ${esc(c)}" aria-pressed="${me.color === c}"></button>`).join('');
+    return `<section class="card look"><h2>Your look <span class="look-preview" style="background:${esc(me.color)}">${me.emoji}</span></h2>
+      <div class="pick-row">${avatars}</div><div class="pick-row colors">${colors}</div></section>`;
+  }
+
+  function voteRow(s, g) {
+    const rev = s.round.reveal;
+    if (g.value == null) return '';
+    const mine = g.id === s.you;
+    const voted = rev.yourVote === g.id;
+    const count = g.votes ? `<span class="vote-count">😂 ${g.votes}</span>` : '';
+    if (s.role === 'tv' || mine) return `<div class="vote-row">${mine && s.role !== 'tv' ? '<span class="vote-self">your guess</span>' : ''}${count}</div>`;
+    return `<div class="vote-row"><button type="button" class="vote ${voted ? 'on' : ''}" data-act="vote" data-id="${esc(g.id)}" aria-pressed="${voted}">👍 ${voted ? 'Funniest!' : 'Funniest'}</button>${count}</div>`;
+  }
+
+  function voteHint(s) {
+    if (s.role === 'tv') return '<p class="vote-hint">😂 Vote for the funniest guess on your phone! Each thumbs-up is worth points.</p>';
+    return '<p class="vote-hint">😂 Tap 👍 on the funniest guess (not your own). Each thumbs-up earns points!</p>';
+  }
+
+  function specialAwards(s) {
+    const list = (s.final && s.final.special) || [];
+    if (!list.length) return '';
+    const cards = list.map((a) => {
+      const who = a.winners.length ? a.winners.map((w) => `${w.emoji || ''} ${esc(w.nickname)}`).join(' & ') : 'Nobody yet';
+      return `<div class="award special ${a.winners.length ? '' : 'none'}"><div class="award-emoji">${a.unit}</div><div><b>${esc(a.title)}</b><div>${who}</div>${a.count ? `<div class="sub">${a.count} ${esc(a.note)}</div>` : ''}</div></div>`;
+    }).join('');
+    return `<section class="card"><h2>🏆 Awards</h2><div class="award-grid">${cards}</div></section>`;
+  }
+
+  const HOWTO = [
+    ['🎯', 'The goal', 'Each round one player is in the <b>hot seat</b>. They answer in secret, and everyone else guesses what they said. Guess right to score.'],
+    ['🃏', 'Question types', 'Multiple choice, this-or-that and "who in this room" need an exact match. On number questions the closest guess wins (ties share). On free-text, the hot seat decides which guesses count.'],
+    ['🔥', 'Streaks', 'Correct guesses in a row add a streak bonus: +50, then +100, up to +200. A miss resets it.'],
+    ['🎲', 'Double Down', 'Guessers can tap <b>Double Down</b> before locking in. Right = double points. Wrong = lose half the base points (never below 0).'],
+    ['🎭', 'Hot seat points', 'The hot seat earns <b>+50 for every guesser they fool</b>, up to +200 a round.'],
+    ['😂', 'Funniest vote', 'After the reveal, give one 👍 to the funniest guess (not your own). Each thumbs-up earns that player points and counts toward the Funniest award.'],
+    ['✨', 'Twist rounds', '<b>Double Points</b>: everything is worth 2×. <b>Majority Rules</b>: everyone answers, even the hot seat, and matching the majority scores. <b>Family Challenge</b>: everyone votes for someone in the room, and the majority wins.'],
+    ['🏁', 'Final Lap', 'The last lap, where everyone takes the hot seat one more time, is worth <b>2× points</b>. With one lap, only the very last round is doubled.'],
+    ['🏆', 'Awards', 'The podium hands out Knows You Best, Funniest, Mind Reader, Most Fooled, Boldest Bettor and Best Poker Face.'],
+    ['💬', 'Chat & reactions', 'Chat with the room anytime. Links, emails and phone numbers are hidden, but no words are blocked. Use the emoji bar to react.'],
+    ['⏱️', 'Pace', 'You have 30 seconds to answer (a bit more on chill, less on hasty). The round moves on as soon as everyone locks in.'],
+  ];
+
+  function howtoHtml() {
+    if (!store.howto) return '';
+    return `<div class="modal-back" data-act="howto-close"><div class="modal" role="dialog" aria-modal="true" aria-label="How to play"><div class="modal-head"><h2>How to play</h2><button type="button" class="icon-btn" data-act="howto-close" aria-label="Close">✕</button></div><div class="modal-body">${HOWTO.map(([e, t, b]) => `<div class="rule"><div class="rule-emoji">${e}</div><div><b>${t}</b><p>${b}</p></div></div>`).join('')}</div></div></div>`;
+  }
+
+  function chatHtml(s) {
+    if (!store.chatOpen || !s || s.role === 'tv') return '';
+    const msgs = (s.chat || []).map((m) => `<div class="msg ${m.id === s.you ? 'mine' : ''}"><span class="msg-who" style="color:${esc(m.color)}">${m.emoji || ''} ${esc(m.nickname)}</span><span class="msg-text">${esc(m.text)}</span></div>`).join('') || '<p class="hint">No messages yet. Say hi!</p>';
+    const reacts = (window.REACTIONS || []).slice(0, 11).map((r) => `<button type="button" class="react small" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('');
+    return `<aside class="chat" aria-label="Room chat"><div class="chat-head"><b>💬 Room chat</b><button type="button" class="icon-btn" data-act="chat" aria-label="Close chat">✕</button></div><div class="chat-list" id="chat-list">${msgs}</div><div class="chat-reacts">${reacts}</div><form class="chat-form" id="chat-form"><input id="chat-input" maxlength="140" autocomplete="off" placeholder="Say something…" value="${esc(store.chatDraft || '')}"><button class="btn small" type="submit">Send</button></form></aside>`;
+  }
+
+  function paintOverlays(s) {
+    let host = document.getElementById('overlays');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'overlays';
+      document.body.appendChild(host);
+    }
+    const input = document.getElementById('chat-input');
+    const typing = !!input && document.activeElement === input;
+    if (input) store.chatDraft = input.value;
+    const wantChat = chatHtml(s);
+    const existing = host.querySelector('.chat');
+    if (!wantChat) { if (existing) existing.remove(); }
+    else if (!existing) host.insertAdjacentHTML('beforeend', wantChat);
+    else {
+      const list = existing.querySelector('#chat-list');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = wantChat;
+      list.innerHTML = tmp.querySelector('#chat-list').innerHTML;
+    }
+    const modal = host.querySelector('.modal-back');
+    if (store.howto && !modal) host.insertAdjacentHTML('beforeend', howtoHtml());
+    if (!store.howto && modal) modal.remove();
+    bindChatForm();
+    const list = host.querySelector('#chat-list');
+    if (list) list.scrollTop = list.scrollHeight;
+    if (typing) { const i = document.getElementById('chat-input'); if (i) i.focus(); }
+    if (store.chatOpen && s) store.chatSeen = (s.chat || []).length;
+  }
+
+  function bindChatForm() {
+    const form = document.getElementById('chat-form');
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit('chat', text);
+      input.value = '';
+      store.chatDraft = '';
+    });
+  }
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

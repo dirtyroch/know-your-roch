@@ -9,11 +9,13 @@ const {
 } = require('./lib/config');
 const { makeCode } = require('./lib/logic');
 const roomApi = require('./lib/room');
+const chatApi = require('./lib/chat');
 const REACTIONS = require('./public/reactions');
 
 const PORT = process.env.PORT || 4877;
 const GRACE_MS = Number(process.env.GRACE_MS || 15000);
 const REACT_COOLDOWN_MS = 1000;
+const chatLimiter = chatApi.makeLimiter();
 const REACTION_IDS = new Set(REACTIONS.map((r) => r.id));
 const TS = () => {
   const n = Number(process.env.TIME_SCALE || 1);
@@ -138,7 +140,8 @@ function freshRoom(code) {
 function revealWait(room) {
   const n = (room.game && room.game.reveal && room.game.reveal.guesses.length) || 0;
   const seconds = Math.min(TIMING.revealMax, TIMING.revealBase + n * TIMING.revealEach);
-  return paced(room, seconds);
+  const voting = room.game && room.game.reveal && !room.game.reveal.skipped ? TIMING.voteExtra : 0;
+  return paced(room, seconds + voting);
 }
 function beginAnswer(room) {
   arm(room, paced(room, TIMING.answer), () => finishAnswer(room));
@@ -333,10 +336,34 @@ io.on('connection', (socket) => {
     if (res.ok) beginAnswer(room);
   });
 
+  socket.on('look', (look) => {
+    if (!room || !me) return;
+    if (roomApi.setLook(room, me.id, look || {}).ok) sync(room);
+  });
+
+  socket.on('double', (on) => {
+    if (!room || !me) return;
+    if (roomApi.setDouble(room, me.id, !!on).ok) sync(room);
+  });
+
+  socket.on('vote', (target) => {
+    if (!room || !me) return;
+    if (roomApi.voteFunny(room, me.id, target).ok) sync(room);
+  });
+
+  socket.on('chat', (text) => {
+    if (!room || !me) return;
+    if (!chatLimiter.allow(me.id)) return;
+    const msg = chatApi.makeMessage(me, typeof text === 'object' && text ? text.text : text);
+    if (!msg) return;
+    chatApi.remember(room, msg);
+    sync(room);
+  });
+
   socket.on('answer', (data, ack) => {
     const cb = ackOf(ack);
     if (!room || !me) return cb({ error: 'Not playing.' });
-    const res = roomApi.submitAnswer(room, me.id, data && data.value);
+    const res = roomApi.submitAnswer(room, me.id, data && data.value, data && typeof data.double === 'boolean' ? data.double : undefined);
     cb(res);
     if (res.ok) {
       sync(room);

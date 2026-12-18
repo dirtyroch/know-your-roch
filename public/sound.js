@@ -1,25 +1,39 @@
-// Short original stingers plus the recorded reaction clips.
+// Game sounds for Know Your Roch. Every sound is a real recording (CC0 / public domain);
+// see AUDIO-CREDITS.md. Nothing is synthesized.
 // Playback waits for a user gesture, and iOS is nudged onto the media audio session
 // so the silent switch does not swallow the soundboard.
 window.Sfx = (() => {
   'use strict';
   const KEY = 'kyr-audio';
   const settings = (() => {
-    const base = { sfx: true };
+    const base = { sfx: true, music: true };
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (saved && typeof saved.sfx === 'boolean') return { ...base, ...saved };
+      if (saved && typeof saved === 'object') return { ...base, ...saved };
     } catch { /* ignore */ }
     return base;
   })();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ } };
 
+  const CUES = {
+    lock: 'audio/lock.mp3',
+    drumroll: 'audio/drumroll.mp3',
+    reveal: 'audio/reveal.mp3',
+    podium: 'audio/podium.mp3',
+    round: 'audio/round.mp3',
+    vote: 'audio/vote.mp3',
+    sparkle: 'audio/sparkle.mp3',
+  };
+  const MUSIC = 'audio/music.mp3';
+  const MUSIC_VOL = 0.22;
+
   let ctx = null;
   let master = null;
   let sfxBus = null;
-  let noiseBuf = null;
   let primed = false;
   let silentEl = null;
+  let musicEl = null;
+  let musicWanted = false;
 
   function wake() {
     if (!ctx || ctx.state === 'running' || ctx.state === 'closed' || document.hidden) return;
@@ -41,44 +55,8 @@ window.Sfx = (() => {
     sfxBus = ctx.createGain();
     sfxBus.gain.value = settings.sfx ? 0.9 : 0;
     sfxBus.connect(master);
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const ch = noiseBuf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
     wake();
     return ctx;
-  }
-  const now = () => (ctx ? ctx.currentTime : 0);
-  function env(g, t, a, peak, d) {
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
-  }
-  function osc(type, freq, t, stop, dest) {
-    const o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    o.connect(dest);
-    o.start(t);
-    o.stop(stop);
-    return o;
-  }
-  function tone(freq, dur, { type = 'sine', vol = 0.14, slide = 0, delay = 0 } = {}) {
-    if (!ctx) return;
-    const t = now() + delay;
-    const g = ctx.createGain();
-    g.connect(sfxBus);
-    env(g, t, 0.008, vol, Math.max(0.04, dur));
-    const o = osc(type, Math.max(40, freq), t, t + dur + 0.05, g);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
-  }
-  function noise(t, dur, dest) {
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf;
-    s.loop = true;
-    s.connect(dest);
-    s.start(t);
-    s.stop(t + dur + 0.02);
-    return s;
   }
   function ready() {
     if (!settings.sfx) return false;
@@ -124,6 +102,7 @@ window.Sfx = (() => {
     preloading = true;
     const list = window.REACTIONS || [];
     list.forEach((r) => { if (r && r.file) loadSample(r.file).catch(() => {}); });
+    Object.values(CUES).forEach((f) => loadSample(f).catch(() => {}));
   }
   function playSample(file, gain) {
     const start = (buf) => {
@@ -142,24 +121,31 @@ window.Sfx = (() => {
       start(buf);
     }).catch(() => {});
   }
-  const fx = {
-    tone(opts) { tone(opts.freq || 440, opts.dur || 0.15, opts); },
-    burst({ dur = 0.18, vol = 0.1, delay = 0, freq = 900, freqTo = 1800 } = {}) {
-      if (!ctx) return;
-      const t = now() + delay;
-      const g = ctx.createGain();
-      g.connect(sfxBus);
-      env(g, t, 0.005, vol, dur);
-      const f = ctx.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.setValueAtTime(freq, t);
-      f.frequency.exponentialRampToValueAtTime(Math.max(80, freqTo), t + dur);
-      f.connect(g);
-      noise(t, dur, f);
-    },
-    voice() {},
-    duck() {},
-  };
+  function cue(name, gain) {
+    if (!ready()) return;
+    playSample(CUES[name], gain);
+  }
+
+  // Music: one looping public-domain ragtime track, streamed through an <audio> element.
+  function music() {
+    if (!musicEl) {
+      musicEl = document.createElement('audio');
+      musicEl.src = '/' + MUSIC;
+      musicEl.loop = true;
+      musicEl.preload = 'none';
+      musicEl.volume = MUSIC_VOL;
+      musicEl.setAttribute('playsinline', '');
+    }
+    return musicEl;
+  }
+  function syncMusic() {
+    if (!musicWanted || !settings.music || document.hidden) {
+      if (musicEl && !musicEl.paused) { try { musicEl.pause(); } catch { /* ignore */ } }
+      return;
+    }
+    const p = music().play();
+    if (p && p.catch) p.catch(() => {});
+  }
 
   function setSession() {
     try {
@@ -208,12 +194,14 @@ window.Sfx = (() => {
       primed = true;
     } catch { /* ignore */ }
   }
+  let gestured = false;
   function onGesture() {
     setSession();
     ac();
     prime();
     keepSilentTrack();
     if (ctx && ctx.state === 'running') preload();
+    if (!gestured) { gestured = true; syncMusic(); }
   }
   ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach((ev) => {
     window.addEventListener(ev, onGesture, { capture: true, passive: true });
@@ -224,25 +212,29 @@ window.Sfx = (() => {
       if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
       if (silentEl && !silentEl.paused) { try { silentEl.pause(); } catch { /* ignore */ } }
     } else { wake(); keepSilentTrack(); }
+    syncMusic();
   });
   window.addEventListener('pageshow', () => { if (!document.hidden) { wake(); keepSilentTrack(); } });
 
-  function chime(notes) {
-    if (!ready()) return;
-    ac();
-    notes.forEach(([freq, delay, dur]) => tone(freq, dur || 0.16, { type: 'triangle', vol: 0.12, delay }));
-  }
-
   return {
     get muted() { return !settings.sfx; },
+    get musicOn() { return !!settings.music; },
     unlock() { onGesture(); },
     toggle() {
       settings.sfx = !settings.sfx;
       save();
-      if (ctx && sfxBus) sfxBus.gain.setTargetAtTime(settings.sfx ? 0.9 : 0, now(), 0.03);
-      if (settings.sfx) { onGesture(); tone(660, 0.08, { type: 'sine', vol: 0.1 }); }
+      if (ctx && sfxBus) sfxBus.gain.setTargetAtTime(settings.sfx ? 0.9 : 0, ctx.currentTime, 0.03);
+      if (settings.sfx) { onGesture(); playSample(CUES.lock, 0.8); }
       return settings.sfx;
     },
+    toggleMusic() {
+      settings.music = !settings.music;
+      save();
+      musicWanted = true;
+      syncMusic();
+      return settings.music;
+    },
+    startMusic() { musicWanted = true; if (gestured) syncMusic(); },
     playReaction(id) {
       if (!settings.sfx) return;
       if (!ac()) return;
@@ -252,17 +244,14 @@ window.Sfx = (() => {
       if (!r) return;
       try {
         if (r.file) playSample(r.file, r.gain);
-        if (typeof r.play === 'function') r.play(fx);
+        else if (r.sound) playSample(r.sound, r.gain);
       } catch { /* a bad sound never breaks the game */ }
     },
-    pop() { if (ready()) chime([[520, 0, 0.08], [780, 0.06, 0.1]]); },
-    lock() { if (ready()) tone(440, 0.09, { type: 'triangle', vol: 0.12, slide: 220 }); },
-    drumroll() {
-      if (!ready()) return;
-      ac();
-      for (let i = 0; i < 10; i++) tone(180 + i * 18, 0.05, { type: 'square', vol: 0.035, delay: i * 0.07 });
-    },
-    tada() { if (ready()) chime([[523, 0, 0.12], [659, 0.1, 0.14], [784, 0.2, 0.28]]); },
-    winner() { if (ready()) chime([[392, 0, 0.14], [523, 0.14, 0.14], [659, 0.28, 0.16], [784, 0.42, 0.4]]); },
+    pop() { cue('round', 0.7); },
+    lock() { cue('lock', 0.9); },
+    drumroll() { cue('drumroll', 0.8); },
+    tada() { cue('reveal', 0.9); },
+    winner() { cue('podium', 0.9); },
+    vote() { cue('vote', 0.8); },
   };
 })();

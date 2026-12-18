@@ -102,6 +102,7 @@ test('a full round scores closest, streaks, and a skipped hot seat', () => {
   assert.equal(closeAnswer(room), 'reveal');
   assert.equal(room.game.scores[bo], 100);
   assert.equal(room.game.scores[cy], 0);
+  assert.equal(room.game.scores[ada], 50); // hot seat fooled Cy
   assert.equal(room.game.streaks[bo], 1);
   assert.equal(room.game.reveal.truthLabel, '7 hours');
 
@@ -112,9 +113,10 @@ test('a full round scores closest, streaks, and a skipped hot seat', () => {
   submitAnswer(room, ada, 2);
   submitAnswer(room, cy, 0);
   closeAnswer(room);
-  assert.equal(room.game.scores[ada], 100);
+  assert.equal(room.game.scores[ada], 150);
   assert.equal(room.game.streaks[ada], 1);
   assert.equal(room.game.scores[cy], 0);
+  assert.equal(room.game.scores[bo], 150); // +50 for fooling Cy
   assert.equal(room.game.streaks[cy], 0);
   assert.equal(room.game.streaks[bo], 1);
 
@@ -124,14 +126,17 @@ test('a full round scores closest, streaks, and a skipped hot seat', () => {
   submitAnswer(room, bo, 'a louder kettle');
   assert.equal(closeAnswer(room), 'judge');
   assert.equal(submitJudgment(room, cy, [ada]).ok, true);
-  assert.equal(room.game.scores[ada], 250);
+  // Final lap: (100 + 50 streak) x2 = 300 for Ada; Cy fooled Bo, +50 x2 = 100
+  assert.equal(room.game.rounds[2].finalLap, true);
+  assert.equal(room.game.scores[ada], 50 + 100 + 300);
   assert.equal(room.game.streaks[ada], 2);
-  assert.equal(room.game.scores[bo], 100);
+  assert.equal(room.game.scores[bo], 150);
+  assert.equal(room.game.scores[cy], 100);
   assert.equal(room.game.streaks[bo], 0);
 
   advance(room);
   assert.equal(room.phase, 'final');
-  const awards = Object.fromEntries(room.game.awards.map((a) => [a.subjectId, a]));
+  const awards = Object.fromEntries(room.game.awards.knows.map((a) => [a.subjectId, a]));
   assert.deepEqual(awards[ada].guesserIds, [bo]);
   assert.deepEqual(awards[bo].guesserIds, [ada]);
   assert.deepEqual(awards[cy].guesserIds, [ada]);

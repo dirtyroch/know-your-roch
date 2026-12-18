@@ -31,10 +31,6 @@
     { id: 'skull', emoji: '💀', label: 'Skull', file: 'sounds/skull.mp3' },
     { id: 'clap', emoji: '👏', label: 'Clap', file: 'sounds/clap.mp3' },
     { id: 'gasp', emoji: '😱', label: 'Gasp', file: 'sounds/gasp.mp3' },
-    { id: 'spark', emoji: '🎉', label: 'Sparkle', play(fx) {
-      fx.tone({ freq: 523, slide: 180, dur: 0.12, vol: 0.12, type: 'triangle' });
-      fx.tone({ freq: 784, slide: 220, dur: 0.14, vol: 0.1, type: 'sine', delay: 0.08 });
-      fx.tone({ freq: 1046, slide: -80, dur: 0.18, vol: 0.08, type: 'sine', delay: 0.16 });
-    } },
+    { id: 'spark', emoji: '🎉', label: 'Sparkle', sound: 'audio/sparkle.mp3' },
   ];
 });
