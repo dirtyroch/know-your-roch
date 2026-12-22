@@ -25,7 +25,7 @@ window.Sfx = (() => {
     sparkle: 'audio/sparkle.mp3',
   };
   const MUSIC = 'audio/music.mp3';
-  const MUSIC_VOL = 0.22;
+  const MUSIC_VOL = 0.36;
 
   let ctx = null;
   let master = null;
@@ -132,7 +132,7 @@ window.Sfx = (() => {
       musicEl = document.createElement('audio');
       musicEl.src = '/' + MUSIC;
       musicEl.loop = true;
-      musicEl.preload = 'none';
+      musicEl.preload = 'auto';
       musicEl.volume = MUSIC_VOL;
       musicEl.setAttribute('playsinline', '');
     }
@@ -201,9 +201,11 @@ window.Sfx = (() => {
     prime();
     keepSilentTrack();
     if (ctx && ctx.state === 'running') preload();
-    if (!gestured) { gestured = true; syncMusic(); }
+    gestured = true;
+    // Retry on every gesture: iOS may refuse the first attempt, and only touchend/click reliably count.
+    if (!musicWanted || !settings.music || !musicEl || musicEl.paused) syncMusic();
   }
-  ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach((ev) => {
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach((ev) => {
     window.addEventListener(ev, onGesture, { capture: true, passive: true });
   });
   setSession();
