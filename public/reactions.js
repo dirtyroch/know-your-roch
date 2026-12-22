@@ -13,15 +13,14 @@
 // gain   optional playback level (default 1)
 // play   optional synthesized sound. Helpers: fx.tone, fx.burst, fx.voice, fx.duck
 //
-// The recorded clips are the same CC0 set used by the sibling game, with credits in
-// public/sounds/README.md. The sparkle button is synthesized in the browser.
+// Every reaction clip is a real CC0 recording (no popping/plop sounds, no synthesis).
+// Credits: public/sounds/README.md and AUDIO-CREDITS.md.
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.REACTIONS = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   return [
-    { id: 'plop', emoji: '💩', label: 'Plop', file: 'sounds/plop.mp3' },
     { id: 'toot', emoji: '🍑', label: 'Squeak', file: 'sounds/toot.mp3' },
     { id: 'hoo', emoji: '🗣️', label: 'Hype shout', file: 'sounds/hoo.mp3', duck: [0.5, 1.5] },
     { id: 'boo', emoji: '👎', label: 'Boo', file: 'sounds/boo.mp3', duck: [0.55, 1.4] },

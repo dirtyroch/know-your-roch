@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Two overlapping trivia cards with a question mark and a star">
-  <g transform="rotate(12 160 130)">
-    <rect x="92" y="44" width="124" height="164" rx="22" fill="#1b7a6e" stroke="#261c15" stroke-width="10" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#ff7a3c" stroke="#261c15" stroke-width="3"/>
+  <g transform="rotate(11 40 34)">
+    <rect x="26" y="13" width="24" height="34" rx="6" fill="#1b7a6e" stroke="#261c15" stroke-width="3"/>
   </g>
-  <g transform="rotate(-8 104 136)">
-    <rect x="36" y="52" width="130" height="170" rx="22" fill="#fff8ec" stroke="#261c15" stroke-width="10" stroke-linejoin="round"/>
-    <path d="M78 112c0-18 14-28 28-28s26 9 26 24c0 20-24 20-24 38" fill="none" stroke="#d9381e" stroke-width="18" stroke-linecap="round"/>
-    <circle cx="108" cy="176" r="10" fill="#d9381e"/>
+  <g transform="rotate(-8 25 36)">
+    <rect x="12" y="16" width="28" height="36" rx="6" fill="#fff8ec" stroke="#261c15" stroke-width="3"/>
+    <path d="M21 29c0-4 3-6 6-6s6 2 6 5c0 4-5 4-5 8" fill="none" stroke="#e23d1b" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="28" cy="43" r="2.5" fill="#e23d1b"/>
   </g>
-  <path d="M200 150 l9 20 22 2 -16 15 5 21 -20 -11 -20 11 5 -21 -16 -15 22 -2z" fill="#f4b942" stroke="#261c15" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M49 12 l2.5 5 5.5 0.8 -4 3.8 1 5.4 -5 -2.8 -5 2.8 1 -5.4 -4 -3.8 5.5 -0.8z" fill="#f4b942" stroke="#261c15" stroke-width="2" stroke-linejoin="round"/>
 </svg>

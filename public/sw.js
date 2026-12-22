@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'kyr-shell-v2';
+const CACHE = 'kyr-shell-v3';
 const SHELL = [
   '/',
   '/style.css',
@@ -11,6 +11,7 @@ const SHELL = [
   '/manifest.webmanifest',
   '/favicon.svg',
   '/mascot.svg',
+  '/og-card.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',

@@ -247,7 +247,7 @@ window.Sfx = (() => {
         else if (r.sound) playSample(r.sound, r.gain);
       } catch { /* a bad sound never breaks the game */ }
     },
-    pop() { cue('round', 0.7); },
+    roundChime() { cue('round', 0.7); },
     lock() { cue('lock', 0.9); },
     drumroll() { cue('drumroll', 0.8); },
     tada() { cue('reveal', 0.9); },

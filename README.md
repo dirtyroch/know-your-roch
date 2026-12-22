@@ -68,7 +68,7 @@ The suite covers scoring, closest-number ties, streak bonuses, hot-seat rotation
 
 ## Soundboard
 
-The emoji bar uses short CC0 recordings (plop, squeak, whoop, boo, cheer, laugh, fire, bone crack, clap, gasp), decoded in the Web Audio API after the first tap so mobile Safari will play them. Sources and licenses are in `public/sounds/README.md`. The 🎉 sparkle, the lock-in chime, the drumroll, and the podium sting are synthesized in the browser. Mute is per device.
+The emoji bar uses short CC0 recordings (squeak, whoop, boo, cheer, laugh, fire, bone crack, clap, gasp), decoded in the Web Audio API after the first tap so mobile Safari will play them. Sources and licenses are in `public/sounds/README.md`. Every game sound and reaction — including lock-in, drumroll, reveal, podium fanfare, round chime, vote, sparkle, and background music — is a real CC0 or public-domain recording (see `AUDIO-CREDITS.md`). Mute is per device.
 
 ## Credits
 

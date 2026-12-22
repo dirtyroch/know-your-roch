@@ -1,11 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Two overlapping trivia cards with a question mark and a star">
-  <g transform="rotate(12 160 130)">
-    <rect x="92" y="44" width="124" height="164" rx="22" fill="#1b7a6e" stroke="#261c15" stroke-width="10" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Know Your Roch mascot: Rochy the rooster game-show host with trivia cards and a question mark">
+  <defs>
+    <radialGradient id="stageGlow" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#ffe2a8"/>
+      <stop offset="70%" stop-color="#ffbe76"/>
+      <stop offset="100%" stop-color="#ff7a3c"/>
+    </radialGradient>
+    <linearGradient id="cardBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1fa08e"/>
+      <stop offset="100%" stop-color="#136a5e"/>
+    </linearGradient>
+    <linearGradient id="cardFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#fff1dc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm spotlight medallion -->
+  <circle cx="128" cy="132" r="108" fill="url(#stageGlow)" stroke="#261c15" stroke-width="8"/>
+  <circle cx="128" cy="132" r="96" fill="none" stroke="#fff8ec" stroke-width="3" stroke-dasharray="10 10" opacity="0.65"/>
+
+  <!-- Back teal trivia card -->
+  <g transform="rotate(14 166 146)">
+    <rect x="116" y="72" width="98" height="132" rx="18" fill="url(#cardBack)" stroke="#261c15" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="165" cy="116" r="18" fill="#f4b942" opacity="0.9"/>
+    <rect x="136" y="150" width="58" height="10" rx="5" fill="#fff8ec" opacity="0.85"/>
+    <rect x="146" y="168" width="38" height="8" rx="4" fill="#fff8ec" opacity="0.6"/>
   </g>
-  <g transform="rotate(-8 104 136)">
-    <rect x="36" y="52" width="130" height="170" rx="22" fill="#fff8ec" stroke="#261c15" stroke-width="10" stroke-linejoin="round"/>
-    <path d="M78 112c0-18 14-28 28-28s26 9 26 24c0 20-24 20-24 38" fill="none" stroke="#d9381e" stroke-width="18" stroke-linecap="round"/>
-    <circle cx="108" cy="176" r="10" fill="#d9381e"/>
+
+  <!-- Rochy the Rooster Host peeking cheerfully from top-left -->
+  <g transform="translate(8, 2)">
+    <!-- Rooster comb -->
+    <path d="M84 44 C78 24, 98 18, 104 34 C112 16, 134 22, 130 42 C142 32, 154 44, 142 58 L84 58 Z"
+          fill="#e23d1b" stroke="#261c15" stroke-width="7" stroke-linejoin="round"/>
+    <!-- Rooster head -->
+    <ellipse cx="112" cy="86" rx="40" ry="36" fill="#fff8ec" stroke="#261c15" stroke-width="7.5"/>
+    <!-- Cheek blush -->
+    <ellipse cx="88" cy="96" rx="8" ry="5" fill="#ff9f7a" opacity="0.75"/>
+    <ellipse cx="136" cy="96" rx="8" ry="5" fill="#ff9f7a" opacity="0.75"/>
+    <!-- Expressive eyes -->
+    <circle cx="96" cy="81" r="7.5" fill="#261c15"/>
+    <circle cx="98.5" cy="78.5" r="2.6" fill="#ffffff"/>
+    <circle cx="126" cy="81" r="7.5" fill="#261c15"/>
+    <circle cx="128.5" cy="78.5" r="2.6" fill="#ffffff"/>
+    <!-- Wattle -->
+    <path d="M105 104 C105 117, 118 117, 118 104 Z" fill="#e23d1b" stroke="#261c15" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Smiling beak -->
+    <path d="M100 92 L124 92 L112 108 Z" fill="#f4b942" stroke="#261c15" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Game-show bow tie -->
+    <path d="M92 117 L111 124 L92 132 Z M132 117 L113 124 L132 132 Z" fill="#1b7a6e" stroke="#261c15" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="112" cy="124.5" r="6" fill="#f4b942" stroke="#261c15" stroke-width="4.5"/>
   </g>
-  <path d="M200 150 l9 20 22 2 -16 15 5 21 -20 -11 -20 11 5 -21 -16 -15 22 -2z" fill="#f4b942" stroke="#261c15" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- Front cream trivia card with bold question mark -->
+  <g transform="rotate(-9 96 168)">
+    <rect x="44" y="108" width="112" height="122" rx="20" fill="url(#cardFront)" stroke="#261c15" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M81 148 c0-15 12-23 23-23 s22 8 22 20 c0 16-20 16-20 31" fill="none" stroke="#e23d1b" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="106" cy="197" r="8.5" fill="#e23d1b"/>
+  </g>
+
+  <!-- Sparkle stars -->
+  <path d="M214 68 l6 14 14 2 -11 10 3 14 -12 -7 -12 7 3 -14 -11 -10 14 -2z" fill="#f4b942" stroke="#261c15" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M40 72 l4 9 9 1 -7 6 2 9 -8 -4 -8 4 2 -9 -7 -6 9 -1z" fill="#fff8ec" stroke="#261c15" stroke-width="4.5" stroke-linejoin="round"/>
 </svg>

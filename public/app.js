@@ -2,13 +2,13 @@
   'use strict';
 
   const cfg = window.KYR_CONFIG || {
-    name: 'Party game',
-    tagline: 'Guess what they would say.',
+    name: 'Know Your Roch',
+    tagline: 'Guess what your friends would say. Prove you know your people.',
     themeColor: '#ff7a3c',
     categories: [],
     limits: { minPlayers: 2, maxPlayers: 10, roundsMin: 1, roundsMax: 5, defaultRounds: 2, maxCustomEach: 3, maxText: 60 },
   };
-  document.title = cfg.name;
+  document.title = `${cfg.name} — How Well Do You Know Your Friends?`;
   const apple = document.querySelector('meta[name="apple-mobile-web-app-title"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'apple-mobile-web-app-title' }));
   apple.content = cfg.name;
   const theme = document.querySelector('meta[name="theme-color"]');
@@ -137,18 +137,30 @@
   function home() {
     const saved = loadSession();
     return `<section class="home">
-      <img class="mascot" src="/mascot.svg" alt="">
-      <p class="eyebrow">Phones in. No accounts.</p>
-      <h1>${esc(cfg.name)}</h1>
-      <p class="tag">${esc(cfg.tagline)}</p>
-      ${store.error ? `<div class="toast">${esc(store.error)}</div>` : ''}
-      <div class="stack">
-        <button class="btn" type="button" data-act="goto" data-screen="create">Host a room</button>
-        <button class="btn secondary" type="button" data-act="goto" data-screen="join">Join with a code</button>
-        <button class="btn ghost" type="button" data-act="goto" data-screen="tv">Open a big screen</button>
-        <button class="btn ghost" type="button" data-act="howto">❓ How to play</button>
+      <div class="home-hero">
+        <img class="mascot" src="/mascot.svg" alt="Know Your Roch mascot">
+        <p class="eyebrow pill-eyebrow">Roch Games · No Accounts · 1–10 Players</p>
+        <h1>${esc(cfg.name)}</h1>
+        <p class="tag">${esc(cfg.tagline)}</p>
+        <div class="home-steps" aria-label="How a round works">
+          <span>🔥 <b>1.</b> Hot seat answers</span>
+          <span>🤔 <b>2.</b> Friends guess</span>
+          <span>🎉 <b>3.</b> Reveal &amp; roast</span>
+        </div>
       </div>
-      ${saved && saved.code ? `<div class="card rejoin"><b>Jump back in</b><p>${esc(saved.nickname || 'You')} in room ${esc(saved.code)}</p><button class="btn" type="button" data-act="rejoin">Rejoin</button></div>` : ''}
+      ${store.error ? `<div class="toast">${esc(store.error)}</div>` : ''}
+      <div class="home-actions">
+        <button class="btn primary-cta" type="button" data-act="goto" data-screen="create">
+          <span>🚀 Host a Room</span>
+          <small>Start a game in 5 seconds — solo with bots or up to 10 friends</small>
+        </button>
+        <button class="btn secondary" type="button" data-act="goto" data-screen="join">🎟️ Join with a Code</button>
+        <div class="home-utils">
+          <button class="btn util" type="button" data-act="goto" data-screen="tv">📺 Big Screen</button>
+          <button class="btn util" type="button" data-act="howto">❓ How to Play</button>
+        </div>
+      </div>
+      ${saved && saved.code ? `<div class="card rejoin"><div><b>Jump back in</b><p>${esc(saved.nickname || 'You')} in room <b>${esc(saved.code)}</b></p></div><button class="btn small" type="button" data-act="rejoin">Rejoin</button></div>` : ''}
       <p class="install" id="install-slot">${installCopy()}</p>
     </section>`;
   }
@@ -214,17 +226,20 @@
       <p class="eyebrow" style="text-align:center">Room code</p>
       <div class="code-row">${tiles}</div>
       <div class="actions">
-        <button class="btn small" type="button" data-act="copy">Copy invite link</button>
-        <a class="btn small" href="/tv/${esc(s.code)}" target="_blank" rel="noopener">Big screen</a>
+        <button class="btn small" type="button" data-act="copy" id="copy-invite-btn">🔗 Share / Copy Invite</button>
+        <a class="btn small ghost" href="/tv/${esc(s.code)}" target="_blank" rel="noopener">📺 Big screen</a>
       </div>
       <section class="card">
-        <h2>Players <span class="sub">${connected} / ${s.limits.maxPlayers}</span></h2>
+        <div class="card-head-row">
+          <h2>Players <span class="sub">${connected} / ${s.limits.maxPlayers}</span></h2>
+          ${host ? `<button class="btn small btn-bot" type="button" data-act="add-bot" ${s.players.length >= s.limits.maxPlayers ? 'disabled' : ''}>🤖 + Add Bot</button>` : ''}
+        </div>
         <ul class="players">${s.players.map((p) => `<li class="player ${p.connected ? '' : 'off'}" data-player="${esc(p.id)}">
           <span class="dot" style="background:${esc(p.color)}"></span>
-          <span>${p.emoji} ${esc(p.nickname)}${p.host ? ' · host' : ''}${p.id === s.you ? ' · you' : ''}</span>
+          <span>${p.emoji} ${esc(p.nickname)}${p.isBot ? ' <span class="bot-tag">BOT</span>' : ''}${p.host ? ' · host' : ''}${p.id === s.you ? ' · you' : ''}</span>
           ${host && !p.host ? `<button class="kick" type="button" data-act="kick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.nickname)}">✕</button>` : ''}
         </li>`).join('') || '<li>Waiting for phones…</li>'}</ul>
-        <p class="hint">Same nickname on refresh hops back into your seat. Need ${s.limits.minPlayers} to start. Up to ${s.limits.maxPlayers}.</p>
+        <p class="hint">Playing solo or with 1 friend? Tap <b>+ Add Bot</b> to jump right in! Same nickname on refresh hops back into your seat.</p>
       </section>
       ${s.role === 'tv' ? '' : lookCard(s)}
       ${host ? settingsCard(s) : `<section class="card"><h2>Waiting on the host</h2><p>${esc((s.players.find((p) => p.host) || {}).nickname || 'The host')} picks the categories.</p></section>`}
@@ -406,7 +421,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const cards = rev.guesses.map((g, i) => `<article class="guess-card ${g.correct ? 'correct' : 'miss'}" style="--i:${i}">
       <div class="who">${g.emoji || ''} ${esc(g.nickname)}</div>
       <div class="said">${esc(g.label)}</div>
-      <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.bonus ? ` · streak +${g.bonus}` : ''}${g.doubled ? ' · 🎲 2×' : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
+      <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.speed ? ` · ⚡ fast +${g.speed}` : ''}${g.bonus ? ` · 🔥 streak +${g.bonus}` : ''}${g.doubled ? ' · 🎲 2×' : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
       ${voteRow(s, g)}
     </article>`).join('');
     const hotLine = rev.hot ? `<div class="hot-score">🎭 ${esc(rev.hot.nickname)} (hot seat) fooled ${rev.hot.fooled} · +${rev.hot.gain}</div>` : '';
@@ -438,8 +453,11 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       <div class="podium">${block(2, 'second')}${block(1, 'first')}${block(3, 'third')}</div>
       ${specialAwards(s)}
       <section class="card"><h2>💛 Knows You Best</h2>${awards}</section>
-      ${s.you === s.hostId ? '<button class="btn" type="button" data-act="again">Play again</button>' : '<p class="hint">The host can start another round.</p>'}
-      <button class="btn ghost" type="button" data-act="leave">Leave</button>
+      <div class="final-actions">
+        <button class="btn secondary" type="button" data-act="share-png">📸 Save Scorecard PNG</button>
+        ${s.you === s.hostId ? '<button class="btn primary-cta-sm" type="button" data-act="again">🔁 Play Again</button>' : '<p class="hint">The host can start a 1-click rematch.</p>'}
+        <button class="btn ghost" type="button" data-act="leave">Leave</button>
+      </div>
     </main>${soundbar()}`;
   }
 
@@ -674,6 +692,8 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     if (act === 'cat') return toggleCat(btn.dataset.id);
     if (act === 'rounds') return changeRounds(Number(btn.dataset.delta));
     if (act === 'pace') return socket.emit('settings', { pace: btn.dataset.pace });
+    if (act === 'add-bot') return socket.emit('add-bot', {}, (res) => { if (res && res.error) toast(res.error); else if (window.Sfx && !Sfx.muted) Sfx.lock(); });
+    if (act === 'share-png') return downloadScorecard(store.state);
     if (act === 'kick') return socket.emit('kick', btn.dataset.id);
     if (act === 'drop-custom') return socket.emit('custom:remove', btn.dataset.id);
     if (act === 'start') return socket.emit('start', {}, (res) => { if (res && res.error) toast(res.error); });
@@ -789,10 +809,27 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     socket.emit('settings', { roundsPerPlayer: next });
   }
   async function copyInvite() {
-    const link = `${location.origin}/r/${store.state.code}`;
+    const code = store.state.code;
+    const link = `${location.origin}/r/${code}`;
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      try {
+        await navigator.share({
+          title: `Join my ${cfg.name} room (${code})`,
+          text: `Guess what we'd say in ${cfg.name}! Room code: ${code}`,
+          url: link,
+        });
+        return;
+      } catch { /* fall through to clipboard */ }
+    }
     try {
       await navigator.clipboard.writeText(link);
-      toast('Invite link copied.');
+      const btn = document.getElementById('copy-invite-btn');
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = '✓ Link Copied!';
+        setTimeout(() => { if (btn) btn.textContent = prev; }, 1800);
+      }
+      toast('Invite link copied — drop it in the group chat!');
     } catch {
       toast(link);
     }
@@ -894,8 +931,8 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     render();
     if (window.Sfx) Sfx.startMusic();
     if (store.chatOpen) paintOverlays(s);
-    if (prev && prev !== s.phase && s.phase === 'final' && window.Sfx && !Sfx.muted) Sfx.winner();
-    if (prev && prev !== s.phase && s.phase === 'answer' && window.Sfx && !Sfx.muted) Sfx.pop();
+    if (prev && prev !== s.phase && s.phase === 'final') { launchConfetti(); if (window.Sfx && !Sfx.muted) Sfx.winner(); }
+    if (prev && prev !== s.phase && s.phase === 'answer' && window.Sfx && !Sfx.muted) Sfx.roundChime();
   });
   socket.on('react', (payload) => {
     if (window.Sfx) Sfx.playReaction(payload.id);
@@ -986,13 +1023,15 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
   const HOWTO = [
     ['🎯', 'The goal', 'Each round one player is in the <b>hot seat</b>. They answer in secret, and everyone else guesses what they said. Guess right to score.'],
     ['🃏', 'Question types', 'Multiple choice, this-or-that and "who in this room" need an exact match. On number questions the closest guess wins (ties share). On free-text, the hot seat decides which guesses count.'],
+    ['⚡', 'Speed Bonus', 'Lock in a right guess in the first 40% of the timer for an extra <b>+25 Speed Bonus</b> (doubled on 2× rounds!).'],
     ['🔥', 'Streaks', 'Correct guesses in a row add a streak bonus: +50, then +100, up to +200. A miss resets it.'],
     ['🎲', 'Double Down', 'Guessers can tap <b>Double Down</b> before locking in. Right = double points. Wrong = lose half the base points (never below 0).'],
     ['🎭', 'Hot seat points', 'The hot seat earns <b>+50 for every guesser they fool</b>, up to +200 a round.'],
     ['😂', 'Funniest vote', 'After the reveal, give one 👍 to the funniest guess (not your own). Each thumbs-up earns that player points and counts toward the Funniest award.'],
     ['✨', 'Twist rounds', '<b>Double Points</b>: everything is worth 2×. <b>Majority Rules</b>: everyone answers, even the hot seat, and matching the majority scores. <b>Family Challenge</b>: everyone votes for someone in the room, and the majority wins.'],
     ['🏁', 'Final Lap', 'The last lap, where everyone takes the hot seat one more time, is worth <b>2× points</b>. With one lap, only the very last round is doubled.'],
-    ['🏆', 'Awards', 'The podium hands out Knows You Best, Funniest, Mind Reader, Most Fooled, Boldest Bettor and Best Poker Face.'],
+    ['🤖', 'Bots &amp; Solo Play', 'Only 1 or 2 people around? Tap <b>+ Add Bot</b> in the lobby so you can start immediately with realistic bot answers and votes.'],
+    ['🏆', 'Awards &amp; Scorecard', 'The podium hands out Knows You Best, Funniest, Mind Reader, Quick Draw, On Fire, Best Poker Face, Boldest Bettor and Most Fooled — plus a 1-tap PNG scorecard to drop in your group chat.'],
     ['💬', 'Chat & reactions', 'Chat with the room anytime. Links, emails and phone numbers are hidden, but no words are blocked. Use the emoji bar to react.'],
     ['⏱️', 'Pace', 'You have 30 seconds to answer (a bit more on chill, less on hasty). The round moves on as soon as everyone locks in.'],
   ];
@@ -1052,6 +1091,185 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       input.value = '';
       store.chatDraft = '';
     });
+  }
+
+
+  function launchConfetti() {
+    const host = document.getElementById('confetti');
+    if (!host) return;
+    host.innerHTML = '';
+    const colors = ['#ff7a3c', '#1b7a6e', '#f4b942', '#e23d1b', '#6c5ce7', '#d4537e'];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti-piece';
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
+      p.style.animationDuration = `${(1.8 + Math.random() * 1.4).toFixed(2)}s`;
+      host.appendChild(p);
+    }
+    setTimeout(() => { if (host) host.innerHTML = ''; }, 3600);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadScorecard(s) {
+    if (!s || !s.final) return;
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return toast('Could not create scorecard image.');
+
+    // Warm party-show background
+    const bg = ctx.createRadialGradient(W * 0.5, 220, 80, W * 0.5, H * 0.5, 920);
+    bg.addColorStop(0, '#fffaf0');
+    bg.addColorStop(0.65, '#fff0dc');
+    bg.addColorStop(1, '#ffd9b3');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer frame
+    ctx.strokeStyle = '#ff7a3c';
+    ctx.lineWidth = 22;
+    ctx.strokeRect(11, 11, W - 22, H - 22);
+
+    // Header pill
+    roundRect(ctx, W / 2 - 210, 56, 420, 50, 25);
+    ctx.fillStyle = '#1b7a6e';
+    ctx.fill();
+    ctx.fillStyle = '#fff8ec';
+    ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ROCH GAMES · PARTY SCORECARD', W / 2, 89);
+
+    // Game title
+    ctx.fillStyle = '#261c15';
+    ctx.font = '900 72px system-ui, -apple-system, sans-serif';
+    ctx.fillText(cfg.name.toUpperCase(), W / 2, 180);
+    ctx.fillStyle = '#6c5647';
+    ctx.font = '600 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText('How Well Do You Know Your Friends?', W / 2, 222);
+
+    // Podium Top 3
+    const podiumList = (s.final.podium || []).slice(0, 3);
+    const p1 = podiumList[0];
+    const p2 = podiumList[1];
+    const p3 = podiumList[2];
+    const drawStand = (p, x, y, w, h, color, medal) => {
+      if (!p) return;
+      roundRect(ctx, x, y, w, h, 24);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#261c15';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.font = '64px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
+      ctx.fillText(p.emoji || '🐦', x + w / 2, y + 74);
+      ctx.fillStyle = '#261c15';
+      ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText(String(p.nickname || '').slice(0, 14), x + w / 2, y + 124);
+      ctx.fillStyle = '#e23d1b';
+      ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${p.score} pts`, x + w / 2, y + 178);
+      ctx.fillStyle = '#5a4638';
+      ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+      ctx.fillText(medal, x + w / 2, y + h - 24);
+    };
+    drawStand(p2, 74, 310, 290, 250, '#e8f4f2', '🥈 #2');
+    drawStand(p1, 386, 260, 308, 300, '#ffe399', '🥇 #1 CHAMPION');
+    drawStand(p3, 716, 330, 290, 230, '#ffe8d6', '🥉 #3');
+
+    // Superlative Awards (up to 6 earned)
+    const earned = ((s.final.special || []).filter((a) => a.winners && a.winners.length)).slice(0, 6);
+    let cursorY = 606;
+    if (earned.length) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#261c15';
+      ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText('🏆 Superlative Awards', 74, cursorY);
+      cursorY += 24;
+      earned.forEach((a, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const bx = 74 + col * 476;
+        const by = cursorY + row * 114;
+        roundRect(ctx, bx, by, 456, 98, 18);
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#ecd8c4';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.font = '40px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
+        ctx.fillText(a.unit || '🏆', bx + 20, by + 62);
+        ctx.fillStyle = '#261c15';
+        ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+        ctx.fillText(a.title, bx + 78, by + 40);
+        ctx.fillStyle = '#1b7a6e';
+        ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+        const names = a.winners.map((w) => w.nickname).join(' & ').slice(0, 24);
+        ctx.fillText(names, bx + 78, by + 74);
+      });
+      cursorY += Math.ceil(earned.length / 2) * 114 + 34;
+    }
+
+    // Full Leaderboard strip
+    const rest = (s.final.podium || []).slice(0, 6);
+    if (rest.length) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#261c15';
+      ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('📊 Final Standings', 74, cursorY);
+      cursorY += 20;
+      rest.forEach((p, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = 74 + col * 476;
+        const by = cursorY + row * 56;
+        roundRect(ctx, bx, by, 456, 46, 12);
+        ctx.fillStyle = 'rgba(255,253,248,0.85)';
+        ctx.fill();
+        ctx.fillStyle = '#261c15';
+        ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`#${p.rank} ${p.emoji || ''} ${String(p.nickname || '').slice(0, 14)}`, bx + 16, by + 31);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#e23d1b';
+        ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`${p.score}`, bx + 440, by + 31);
+      });
+    }
+
+    // Footer watermark
+    roundRect(ctx, 74, H - 114, W - 148, 66, 18);
+    ctx.fillStyle = '#261c15';
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff8ec';
+    ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Know Your Roch · rochgames.com', W / 2, H - 72);
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'know-your-roch-scorecard.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('Scorecard PNG saved! Drop it in the group chat.');
   }
 
   if ('serviceWorker' in navigator) {

@@ -14,4 +14,4 @@ The files in `public/audio/` are copies of CC0 recordings already prepared for R
 | `audio/sparkle.mp3` | 🎉 reaction | Finger snap | OpenGameArt "Snap of the fingers sounds" (via Roch 'Em `emotes/thumbs.mp3`) | CC0 |
 | `audio/music.mp3` | Light background music (toggle 🎵) | Maple Leaf Rag, piano | Public-domain ragtime recording (via Roch 'Em music) | Public domain |
 
-The 10 reaction soundboard clips in `public/sounds/` are unchanged CC0 recordings; see `public/sounds/README.md`.
+The 9 reaction soundboard clips in `public/sounds/` are unchanged CC0 recordings (no popping/plop sounds); see `public/sounds/README.md`.

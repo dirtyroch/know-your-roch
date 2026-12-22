@@ -9,6 +9,7 @@ const {
 } = require('./lib/config');
 const { makeCode } = require('./lib/logic');
 const roomApi = require('./lib/room');
+const botsApi = require('./lib/bots');
 const chatApi = require('./lib/chat');
 const REACTIONS = require('./public/reactions');
 
@@ -97,11 +98,17 @@ function paced(room, seconds) {
 function ackOf(fn) {
   return typeof fn === 'function' ? fn : () => {};
 }
+function clearBotTimers(room) {
+  if (!room.botTimers) return;
+  for (const t of room.botTimers) clearTimeout(t);
+  room.botTimers.clear();
+}
 function clearTimer(room) {
   if (room.timer) {
     clearTimeout(room.timer);
     room.timer = null;
   }
+  clearBotTimers(room);
 }
 function arm(room, ms, fn) {
   clearTimer(room);
@@ -134,6 +141,7 @@ function freshRoom(code) {
   room.socketOf = new Map();
   room.grace = new Map();
   room.timer = null;
+  room.botTimers = new Set();
   room.token = 0;
   return room;
 }
@@ -143,9 +151,81 @@ function revealWait(room) {
   const voting = room.game && room.game.reveal && !room.game.reveal.skipped ? TIMING.voteExtra : 0;
   return paced(room, seconds + voting);
 }
+function scheduleBotAnswers(room) {
+  if (!room.game || room.phase !== 'answer') return;
+  const round = room.game.rounds[room.game.index];
+  if (!round) return;
+  const token = room.token;
+  const bots = room.game.roster.filter((p) => p.isBot);
+  bots.forEach((bot, idx) => {
+    const delay = scaled(700 + idx * 320 + Math.floor(Math.random() * 1100));
+    const t = setTimeout(() => {
+      room.botTimers.delete(t);
+      if (room.token !== token || room.phase !== 'answer') return;
+      if (room.game.answers[bot.id] != null) return;
+      const isHot = bot.id === round.hotSeatId;
+      const isGroup = round.twist === 'majority' || round.twist === 'challenge';
+      if ((!isHot || isGroup) && botsApi.pickBotDouble()) {
+        roomApi.setDouble(room, bot.id, true);
+      }
+      const val = botsApi.pickBotAnswer(round.question, room, bot.id);
+      if (val != null) {
+        roomApi.submitAnswer(room, bot.id, val);
+        sync(room);
+        maybeFinishAnswer(room);
+      }
+    }, delay);
+    if (t.unref) t.unref();
+    room.botTimers.add(t);
+  });
+}
+
+function scheduleBotJudge(room) {
+  if (!room.game || room.phase !== 'judge') return;
+  const round = room.game.rounds[room.game.index];
+  if (!round) return;
+  const hot = room.game.roster.find((p) => p.id === round.hotSeatId);
+  if (!hot || !hot.isBot) return;
+  const token = room.token;
+  const t = setTimeout(() => {
+    room.botTimers.delete(t);
+    if (room.token !== token || room.phase !== 'judge') return;
+    const truth = room.game.answers[hot.id];
+    const guesses = room.game.roster
+      .filter((p) => p.id !== hot.id && room.game.answers[p.id] != null)
+      .map((p) => ({ id: p.id, value: room.game.answers[p.id] }));
+    const accepted = botsApi.pickBotJudgment(truth, guesses);
+    roomApi.submitJudgment(room, hot.id, accepted);
+    beginReveal(room);
+  }, scaled(950));
+  if (t.unref) t.unref();
+  room.botTimers.add(t);
+}
+
+function scheduleBotVotes(room) {
+  if (!room.game || room.phase !== 'reveal' || !room.game.reveal || room.game.reveal.skipped) return;
+  const token = room.token;
+  const bots = room.game.roster.filter((p) => p.isBot);
+  bots.forEach((bot, idx) => {
+    const delay = scaled(900 + idx * 350 + Math.floor(Math.random() * 900));
+    const t = setTimeout(() => {
+      room.botTimers.delete(t);
+      if (room.token !== token || room.phase !== 'reveal') return;
+      const target = botsApi.pickBotFunnyVote(room.game.reveal.guesses, bot.id);
+      if (target) {
+        roomApi.voteFunny(room, bot.id, target);
+        sync(room);
+      }
+    }, delay);
+    if (t.unref) t.unref();
+    room.botTimers.add(t);
+  });
+}
+
 function beginAnswer(room) {
   arm(room, paced(room, TIMING.answer), () => finishAnswer(room));
   sync(room);
+  scheduleBotAnswers(room);
   maybeFinishAnswer(room);
 }
 function maybeFinishAnswer(room) {
@@ -170,6 +250,7 @@ function beginJudge(room) {
     beginReveal(room);
   });
   sync(room);
+  scheduleBotJudge(room);
 }
 function beginReveal(room) {
   arm(room, revealWait(room), () => {
@@ -181,6 +262,7 @@ function beginReveal(room) {
     }
   });
   sync(room);
+  scheduleBotVotes(room);
 }
 function hostSkip(room) {
   if (room.phase === 'answer') return finishAnswer(room);
@@ -215,11 +297,11 @@ function cancelRelease(room, playerId) {
   room.grace.delete(playerId);
 }
 function cleanupMaybe(room) {
-  const people = room.players.some((p) => p.connected) || room.sockets.size > 0;
+  const people = room.players.some((p) => p.connected && !p.isBot) || room.sockets.size > 0;
   if (people) return;
   const timer = setTimeout(() => {
     if (!rooms.has(room.code)) return;
-    const still = room.players.some((p) => p.connected) || room.sockets.size > 0;
+    const still = room.players.some((p) => p.connected && !p.isBot) || room.sockets.size > 0;
     if (still) return;
     clearTimer(room);
     for (const t of room.grace.values()) clearTimeout(t);
@@ -309,6 +391,14 @@ io.on('connection', (socket) => {
   socket.on('custom:remove', (id) => {
     if (!room || !me) return;
     const res = roomApi.removeCustom(room, me.id, id);
+    if (res.ok) sync(room);
+  });
+
+  socket.on('add-bot', (_data, ack) => {
+    const cb = ackOf(ack);
+    if (!room || !me) return cb({ error: 'Not in a room.' });
+    const res = roomApi.addBot(room, me.id);
+    cb(res);
     if (res.ok) sync(room);
   });
 
