@@ -2,11 +2,11 @@
 //
 // A button can play a recorded clip, a synthesized sound, or both:
 //
-//   { id: 'boing', emoji: '🏀', label: 'Boing', file: 'sounds/boing.mp3' },
-//   { id: 'spark', emoji: '🎉', label: 'Spark', play(fx) { fx.tone({ freq: 520, slide: 400, dur: 0.12 }); } },
+//   { id: 'boing', label: 'Boing', file: 'sounds/boing.mp3' },
+//   { id: 'spark', label: 'Spark', play(fx) { fx.tone({ freq: 520, slide: 400, dur: 0.12 }); } },
 //
 // id     unique short name the server broadcasts
-// emoji  the button
+// (button art is an inline SVG picked by id in /icons.js, so no device needs an emoji font)
 // label  screen-reader name
 // file   optional clip under public/ (fetched as /sounds/....mp3). Credits: public/sounds/README.md
 // duck   optional [amount, hold]
@@ -21,15 +21,15 @@
   if (root) root.REACTIONS = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   return [
-    { id: 'toot', emoji: '🍑', label: 'Squeak', file: 'sounds/toot.mp3' },
-    { id: 'hoo', emoji: '🗣️', label: 'Hype shout', file: 'sounds/hoo.mp3', duck: [0.5, 1.5] },
-    { id: 'boo', emoji: '👎', label: 'Boo', file: 'sounds/boo.mp3', duck: [0.55, 1.4] },
-    { id: 'yay', emoji: '👍', label: 'Cheer', file: 'sounds/yay.mp3', duck: [0.55, 1.2] },
-    { id: 'laugh', emoji: '😂', label: 'Laugh', file: 'sounds/laugh.mp3' },
-    { id: 'fire', emoji: '🔥', label: 'Fire', file: 'sounds/fire.mp3' },
-    { id: 'skull', emoji: '💀', label: 'Skull', file: 'sounds/skull.mp3' },
-    { id: 'clap', emoji: '👏', label: 'Clap', file: 'sounds/clap.mp3' },
-    { id: 'gasp', emoji: '😱', label: 'Gasp', file: 'sounds/gasp.mp3' },
-    { id: 'spark', emoji: '🎉', label: 'Sparkle', sound: 'audio/sparkle.mp3' },
+    { id: 'toot', label: 'Squeak', file: 'sounds/toot.mp3' },
+    { id: 'hoo', label: 'Hype shout', file: 'sounds/hoo.mp3', duck: [0.5, 1.5] },
+    { id: 'boo', label: 'Boo', file: 'sounds/boo.mp3', duck: [0.55, 1.4] },
+    { id: 'yay', label: 'Cheer', file: 'sounds/yay.mp3', duck: [0.55, 1.2] },
+    { id: 'laugh', label: 'Laugh', file: 'sounds/laugh.mp3' },
+    { id: 'fire', label: 'Fire', file: 'sounds/fire.mp3' },
+    { id: 'skull', label: 'Skull', file: 'sounds/skull.mp3' },
+    { id: 'clap', label: 'Clap', file: 'sounds/clap.mp3' },
+    { id: 'gasp', label: 'Gasp', file: 'sounds/gasp.mp3' },
+    { id: 'spark', label: 'Sparkle', sound: 'audio/sparkle.mp3' },
   ];
 });

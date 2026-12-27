@@ -2,6 +2,10 @@
   'use strict';
   const AV = window.RochAvatars;
   const avImg = (e, cls) => AV.img(e, 'av-inline' + (cls ? ' ' + cls : ''));
+  // Inline SVG icons (Tesla's browser has no emoji font, so raw emoji would show as empty boxes).
+  const ic = (n, cls) => window.RochIcons.svg(n, cls);
+  const rx = (id) => window.RochIcons.reaction(id);
+  const AWARD_ICON = { funny: 'laugh', correct: 'crystal', wrong: 'upside', betWins: 'dice', fooled: 'masks', fast: 'bolt', bestStreak: 'fire' };
   const AVN = (e) => AV.name(e);
 
 
@@ -108,8 +112,8 @@
     const muted = window.Sfx && Sfx.muted;
     const musicOff = window.Sfx && !Sfx.musicOn;
     return `<div class="soundbar" role="toolbar" aria-label="Reactions">${reactions.map((r) =>
-      `<button type="button" class="react" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('')
-    }<button type="button" class="react" data-act="mute" aria-label="${muted ? 'Unmute sounds' : 'Mute sounds'}" aria-pressed="${muted ? 'true' : 'false'}">${muted ? '🔇' : '🔊'}</button><button type="button" class="react" data-act="music" aria-label="${musicOff ? 'Turn music on' : 'Turn music off'}" aria-pressed="${musicOff ? 'false' : 'true'}">${musicOff ? '🎶' : '🎵'}</button></div>`;
+      `<button type="button" class="react" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${rx(r.id)}</button>`).join('')
+    }<button type="button" class="react" data-act="mute" aria-label="${muted ? 'Unmute sounds' : 'Mute sounds'}" aria-pressed="${muted ? 'true' : 'false'}">${muted ? ic('muted') : ic('sound')}</button><button type="button" class="react" data-act="music" aria-label="${musicOff ? 'Turn music on' : 'Turn music off'}" aria-pressed="${musicOff ? 'false' : 'true'}">${musicOff ? ic('music2') : ic('music')}</button></div>`;
   }
 
   function shell(s) {
@@ -118,8 +122,8 @@
       <img class="top-mascot" src="/mascot.svg" alt="">
       <div><strong>${esc(s.gameName || cfg.name)}</strong><div class="sub">${esc(s.phase === 'lobby' ? 'Lobby' : phaseLabel(s))}</div></div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" data-act="howto" aria-label="How to play">❓</button>
-        ${s.role !== 'tv' ? '<button type="button" class="icon-btn" data-act="chat" aria-label="Room chat">💬' + (chatUnread(s) ? '<span class="badge">' + chatUnread(s) + '</span>' : '') + '</button>' : ''}
+        <button type="button" class="icon-btn" data-act="howto" aria-label="How to play">${ic('help')}</button>
+        ${s.role !== 'tv' ? '<button type="button" class="icon-btn" data-act="chat" aria-label="Room chat">' + ic('chat') + (chatUnread(s) ? '<span class="badge">' + chatUnread(s) + '</span>' : '') + '</button>' : ''}
       </div>
       <div class="timer" ${showTimer ? '' : 'hidden'}>
         <div class="timer-track"><div data-timer-bar></div></div>
@@ -147,21 +151,21 @@
         <h1>${esc(cfg.name)}</h1>
         <p class="tag">${esc(cfg.tagline)}</p>
         <div class="home-steps" aria-label="How a round works">
-          <span>🔥 <b>1.</b> Hot seat answers</span>
-          <span>🤔 <b>2.</b> Friends guess</span>
-          <span>🎉 <b>3.</b> Reveal &amp; roast</span>
+          <span>${ic('fire')} <b>1.</b> Hot seat answers</span>
+          <span>${ic('think')} <b>2.</b> Friends guess</span>
+          <span>${ic('party')} <b>3.</b> Reveal &amp; roast</span>
         </div>
       </div>
       ${store.error ? `<div class="toast">${esc(store.error)}</div>` : ''}
       <div class="home-actions">
         <button class="btn primary-cta" type="button" data-act="goto" data-screen="create">
-          <span>🚀 Host a Room</span>
+          <span>${ic('rocket')} Host a Room</span>
           <small>Start a game in 5 seconds — solo with bots or up to 10 friends</small>
         </button>
-        <button class="btn secondary" type="button" data-act="goto" data-screen="join">🎟️ Join with a Code</button>
+        <button class="btn secondary" type="button" data-act="goto" data-screen="join">${ic('ticket')} Join with a Code</button>
         <div class="home-utils">
-          <button class="btn util" type="button" data-act="goto" data-screen="tv">📺 Big Screen</button>
-          <button class="btn util" type="button" data-act="howto">❓ How to Play</button>
+          <button class="btn util" type="button" data-act="goto" data-screen="tv">${ic('tv')} Big Screen</button>
+          <button class="btn util" type="button" data-act="howto">${ic('help')} How to Play</button>
         </div>
       </div>
       ${saved && saved.code ? `<div class="card rejoin"><div><b>Jump back in</b><p>${esc(saved.nickname || 'You')} in room <b>${esc(saved.code)}</b></p></div><button class="btn small" type="button" data-act="rejoin">Rejoin</button></div>` : ''}
@@ -229,19 +233,19 @@
     return `${shell(s)}<main class="main">
       <p class="eyebrow" style="text-align:center">Room code</p>
       <div class="code-row">${tiles}</div>
-      <div class="actions">
-        <button class="btn small" type="button" data-act="copy" id="copy-invite-btn">🔗 Share / Copy Invite</button>
-        <a class="btn small ghost" href="/tv/${esc(s.code)}" target="_blank" rel="noopener">📺 Big screen</a>
+      <div class="actions lobby-actions">
+        <button class="btn small" type="button" data-act="copy" id="copy-invite-btn">${ic('link')} Share / Copy Invite</button>
+        <a class="btn small ghost" href="/tv/${esc(s.code)}" target="_blank" rel="noopener">${ic('tv')} Big screen</a>
       </div>
       <section class="card">
         <div class="card-head-row">
           <h2>Players <span class="sub">${connected} / ${s.limits.maxPlayers}</span></h2>
-          ${host ? `<button class="btn small btn-bot" type="button" data-act="add-bot" ${s.players.length >= s.limits.maxPlayers ? 'disabled' : ''}>🤖 + Add Bot</button>` : ''}
+          ${host ? `<button class="btn small btn-bot" type="button" data-act="add-bot" ${s.players.length >= s.limits.maxPlayers ? 'disabled' : ''}>${ic('bot')} + Add Bot</button>` : ''}
         </div>
         <ul class="players">${s.players.map((p) => `<li class="player ${p.connected ? '' : 'off'}" data-player="${esc(p.id)}">
           <span class="dot" style="background:${esc(p.color)}"></span>
           <span>${avImg(p.emoji)} ${esc(p.nickname)}${p.isBot ? ' <span class="bot-tag">BOT</span>' : ''}${p.host ? ' · host' : ''}${p.id === s.you ? ' · you' : ''}</span>
-          ${host && !p.host ? `<button class="kick" type="button" data-act="kick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.nickname)}">✕</button>` : ''}
+          ${host && !p.host ? `<button class="kick" type="button" data-act="kick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.nickname)}">${ic('close')}</button>` : ''}
         </li>`).join('') || '<li>Waiting for phones…</li>'}</ul>
         <p class="hint">Playing solo or with 1 friend? Tap <b>+ Add Bot</b> to jump right in! Same nickname on refresh hops back into your seat.</p>
       </section>
@@ -275,7 +279,7 @@
 
 function customCard(s, compact) {
   const mine = s.customs.mine.map((c) =>
-    `<li>${esc(c.prompt)} <button class="kick" type="button" data-act="drop-custom" data-id="${esc(c.id)}" aria-label="Remove question">✕</button></li>`).join('');
+    `<li>${esc(c.prompt)} <button class="kick" type="button" data-act="drop-custom" data-id="${esc(c.id)}" aria-label="Remove question">${ic('close')}</button></li>`).join('');
   const heading = compact ? '' : '<h2>Write a question</h2>';
   const body = `
       ${heading}
@@ -342,8 +346,8 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const group = !!s.round.group;
     const canBet = !locked && (group || !s.round.youAreHot);
     const dbl = s.round.yourDouble || store.double;
-    const betBtn = canBet ? `<button type="button" class="btn double ${dbl ? 'on' : ''}" data-act="double" aria-pressed="${dbl ? 'true' : 'false'}">🎲 Double Down${dbl ? ' · ON' : ''}<small>Right: 2× points · Wrong: −${50 * (s.round.multiplier || 1)} (never below 0)</small></button>` : '';
-    if (locked && s.round.yourDouble) controls += '<p class="bet-note">🎲 You doubled down!</p>';
+    const betBtn = canBet ? `<button type="button" class="btn double ${dbl ? 'on' : ''}" data-act="double" aria-pressed="${dbl ? 'true' : 'false'}">${ic('dice')} Double Down${dbl ? ' · ON' : ''}<small>Right: 2× points · Wrong: −${50 * (s.round.multiplier || 1)} (never below 0)</small></button>` : '';
+    if (locked && s.round.yourDouble) controls += `<p class="bet-note">${ic('dice')} You doubled down!</p>`;
     controls += betBtn;
     const note = group
       ? 'Everyone answers, even the hot seat. Match the majority to score!'
@@ -425,10 +429,10 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const cards = rev.guesses.map((g, i) => `<article class="guess-card ${g.correct ? 'correct' : 'miss'}" style="--i:${i}">
       <div class="who">${avImg(g.emoji)} ${esc(g.nickname)}</div>
       <div class="said">${esc(g.label)}</div>
-      <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.speed ? ` · ⚡ fast +${g.speed}` : ''}${g.bonus ? ` · 🔥 streak +${g.bonus}` : ''}${g.doubled ? ' · 🎲 2×' : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
+      <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.speed ? ` · ${ic('bolt')} fast +${g.speed}` : ''}${g.bonus ? ` · ${ic('fire')} streak +${g.bonus}` : ''}${g.doubled ? ` · ${ic('dice')} 2×` : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
       ${voteRow(s, g)}
     </article>`).join('');
-    const hotLine = rev.hot ? `<div class="hot-score">🎭 ${esc(rev.hot.nickname)} (hot seat) fooled ${rev.hot.fooled} · +${rev.hot.gain}</div>` : '';
+    const hotLine = rev.hot ? `<div class="hot-score">${ic('masks')} ${esc(rev.hot.nickname)} (hot seat) fooled ${rev.hot.fooled} · +${rev.hot.gain}</div>` : '';
     return `${shell(s)}<main class="main">
       <div class="stage play" id="stage">
         ${bannerBlock(s)}
@@ -456,10 +460,10 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       <h2 class="prompt">The podium</h2>
       <div class="podium">${block(2, 'second')}${block(1, 'first')}${block(3, 'third')}</div>
       ${specialAwards(s)}
-      <section class="card"><h2>💛 Knows You Best</h2>${awards}</section>
+      <section class="card"><h2>${ic('heart')} Knows You Best</h2>${awards}</section>
       <div class="final-actions">
-        <button class="btn secondary" type="button" data-act="share-png">📸 Save Scorecard PNG</button>
-        ${s.you === s.hostId ? '<button class="btn primary-cta-sm" type="button" data-act="again">🔁 Play Again</button>' : '<p class="hint">The host can start a 1-click rematch.</p>'}
+        <button class="btn secondary" type="button" data-act="share-png">${ic('camera')} Save Scorecard PNG</button>
+        ${s.you === s.hostId ? `<button class="btn primary-cta-sm" type="button" data-act="again">${ic('refresh')} Play Again</button>` : '<p class="hint">The host can start a 1-click rematch.</p>'}
         <button class="btn ghost" type="button" data-act="leave">Leave</button>
       </div>
     </main>${soundbar()}`;
@@ -722,7 +726,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       store.double = on;
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.firstChild.textContent = on ? '🎲 Double Down · ON' : '🎲 Double Down';
+      btn.innerHTML = ic('dice') + (on ? ' Double Down · ON' : ' Double Down');
       return;
     }
     if (act === 'vote') {
@@ -734,7 +738,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     }
     if (act === 'music' && window.Sfx) {
       const on = Sfx.toggleMusic();
-      btn.textContent = on ? '🎵' : '🎶';
+      btn.innerHTML = on ? ic('music') : ic('music2');
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       return;
     }
@@ -759,7 +763,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     }
     if (act === 'mute' && window.Sfx) {
       const on = Sfx.toggle();
-      btn.textContent = on ? '🔊' : '🔇';
+      btn.innerHTML = on ? ic('sound') : ic('muted');
       btn.setAttribute('aria-pressed', on ? 'false' : 'true');
       btn.setAttribute('aria-label', on ? 'Mute sounds' : 'Unmute sounds');
     }
@@ -830,7 +834,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       const btn = document.getElementById('copy-invite-btn');
       if (btn) {
         const prev = btn.textContent;
-        btn.textContent = '✓ Link Copied!';
+        btn.innerHTML = ic('check') + ' Link Copied!';
         setTimeout(() => { if (btn) btn.textContent = prev; }, 1800);
       }
       toast('Invite link copied — drop it in the group chat!');
@@ -942,7 +946,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     if (window.Sfx) Sfx.playReaction(payload.id);
     const el = document.createElement('div');
     el.className = 'floater';
-    el.textContent = payload.emoji;
+    el.innerHTML = rx(payload.id);
     el.style.left = `${12 + Math.random() * 70}%`;
     document.getElementById('floats').appendChild(el);
     setTimeout(() => el.remove(), 1500);
@@ -983,10 +987,10 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const r = s.round;
     if (!r) return '';
     const out = [];
-    if (r.twist === 'double') out.push('<div class="banner twist">✨ TWIST · DOUBLE POINTS</div>');
-    if (r.twist === 'majority') out.push('<div class="banner twist">✨ TWIST · MAJORITY RULES<div class="banner-sub">Everyone answers. Match the majority to score!</div></div>');
-    if (r.twist === 'challenge') out.push('<div class="banner twist">✨ TWIST · FAMILY CHALLENGE<div class="banner-sub">Everyone votes for someone in the room. Go with the crowd!</div></div>');
-    if (r.finalLap) out.push('<div class="banner final">🏁 FINAL LAP · 2× POINTS</div>');
+    if (r.twist === 'double') out.push(`<div class="banner twist">${ic('sparkle')} TWIST · DOUBLE POINTS</div>`);
+    if (r.twist === 'majority') out.push(`<div class="banner twist">${ic('sparkle')} TWIST · MAJORITY RULES<div class="banner-sub">Everyone answers. Match the majority to score!</div></div>`);
+    if (r.twist === 'challenge') out.push(`<div class="banner twist">${ic('sparkle')} TWIST · FAMILY CHALLENGE<div class="banner-sub">Everyone votes for someone in the room. Go with the crowd!</div></div>`);
+    if (r.finalLap) out.push(`<div class="banner final">${ic('flagcheck')} FINAL LAP · 2× POINTS</div>`);
     return out.length ? `<div class="banners">${out.join('')}</div>` : '';
   }
 
@@ -1004,14 +1008,14 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     if (g.value == null) return '';
     const mine = g.id === s.you;
     const voted = rev.yourVote === g.id;
-    const count = g.votes ? `<span class="vote-count">😂 ${g.votes}</span>` : '';
+    const count = g.votes ? `<span class="vote-count">${ic('laugh')} ${g.votes}</span>` : '';
     if (s.role === 'tv' || mine) return `<div class="vote-row">${mine && s.role !== 'tv' ? '<span class="vote-self">your guess</span>' : ''}${count}</div>`;
-    return `<div class="vote-row"><button type="button" class="vote ${voted ? 'on' : ''}" data-act="vote" data-id="${esc(g.id)}" aria-pressed="${voted}">👍 ${voted ? 'Funniest!' : 'Funniest'}</button>${count}</div>`;
+    return `<div class="vote-row"><button type="button" class="vote ${voted ? 'on' : ''}" data-act="vote" data-id="${esc(g.id)}" aria-pressed="${voted}">${ic('thumbup')} ${voted ? 'Funniest!' : 'Funniest'}</button>${count}</div>`;
   }
 
   function voteHint(s) {
-    if (s.role === 'tv') return '<p class="vote-hint">😂 Vote for the funniest guess on your phone! Each thumbs-up is worth points.</p>';
-    return '<p class="vote-hint">😂 Tap 👍 on the funniest guess (not your own). Each thumbs-up earns points!</p>';
+    if (s.role === 'tv') return `<p class="vote-hint">${ic('laugh')} Vote for the funniest guess on your phone! Each thumbs-up is worth points.</p>`;
+    return `<p class="vote-hint">${ic('laugh')} Tap ${ic('thumbup')} on the funniest guess (not your own). Each thumbs-up earns points!</p>`;
   }
 
   function specialAwards(s) {
@@ -1019,37 +1023,37 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     if (!list.length) return '';
     const cards = list.map((a) => {
       const who = a.winners.length ? a.winners.map((w) => `${avImg(w.emoji)} ${esc(w.nickname)}`).join(' & ') : 'Nobody yet';
-      return `<div class="award special ${a.winners.length ? '' : 'none'}"><div class="award-emoji">${a.unit}</div><div><b>${esc(a.title)}</b><div>${who}</div>${a.count ? `<div class="sub">${a.count} ${esc(a.note)}</div>` : ''}</div></div>`;
+      return `<div class="award special ${a.winners.length ? '' : 'none'}"><div class="award-emoji">${ic(AWARD_ICON[a.key] || 'trophy')}</div><div><b>${esc(a.title)}</b><div>${who}</div>${a.count ? `<div class="sub">${a.count} ${esc(a.note)}</div>` : ''}</div></div>`;
     }).join('');
-    return `<section class="card"><h2>🏆 Awards</h2><div class="award-grid">${cards}</div></section>`;
+    return `<section class="card"><h2>${ic('trophy')} Awards</h2><div class="award-grid">${cards}</div></section>`;
   }
 
   const HOWTO = [
-    ['🎯', 'The goal', 'Each round one player is in the <b>hot seat</b>. They answer in secret, and everyone else guesses what they said. Guess right to score.'],
-    ['🃏', 'Question types', 'Multiple choice, this-or-that and "who in this room" need an exact match. On number questions the closest guess wins (ties share). On free-text, the hot seat decides which guesses count.'],
-    ['⚡', 'Speed Bonus', 'Lock in a right guess in the first 40% of the timer for an extra <b>+25 Speed Bonus</b> (doubled on 2× rounds!).'],
-    ['🔥', 'Streaks', 'Correct guesses in a row add a streak bonus: +50, then +100, up to +200. A miss resets it.'],
-    ['🎲', 'Double Down', 'Guessers can tap <b>Double Down</b> before locking in. Right = double points. Wrong = lose half the base points (never below 0).'],
-    ['🎭', 'Hot seat points', 'The hot seat earns <b>+50 for every guesser they fool</b>, up to +200 a round.'],
-    ['😂', 'Funniest vote', 'After the reveal, give one 👍 to the funniest guess (not your own). Each thumbs-up earns that player points and counts toward the Funniest award.'],
-    ['✨', 'Twist rounds', '<b>Double Points</b>: everything is worth 2×. <b>Majority Rules</b>: everyone answers, even the hot seat, and matching the majority scores. <b>Family Challenge</b>: everyone votes for someone in the room, and the majority wins.'],
-    ['🏁', 'Final Lap', 'The last lap, where everyone takes the hot seat one more time, is worth <b>2× points</b>. With one lap, only the very last round is doubled.'],
-    ['🤖', 'Bots &amp; Solo Play', 'Only 1 or 2 people around? Tap <b>+ Add Bot</b> in the lobby so you can start immediately with realistic bot answers and votes.'],
-    ['🏆', 'Awards &amp; Scorecard', 'The podium hands out Knows You Best, Funniest, Mind Reader, Quick Draw, On Fire, Best Poker Face, Boldest Bettor and Most Fooled — plus a 1-tap PNG scorecard to drop in your group chat.'],
-    ['💬', 'Chat & reactions', 'Chat with the room anytime. Links, emails and phone numbers are hidden, but no words are blocked. Use the emoji bar to react.'],
-    ['⏱️', 'Pace', 'You have 30 seconds to answer (a bit more on chill, less on hasty). The round moves on as soon as everyone locks in.'],
+    [ic('target'), 'The goal', 'Each round one player is in the <b>hot seat</b>. They answer in secret, and everyone else guesses what they said. Guess right to score.'],
+    [ic('cards2'), 'Question types', 'Multiple choice, this-or-that and "who in this room" need an exact match. On number questions the closest guess wins (ties share). On free-text, the hot seat decides which guesses count.'],
+    [ic('bolt'), 'Speed Bonus', 'Lock in a right guess in the first 40% of the timer for an extra <b>+25 Speed Bonus</b> (doubled on 2× rounds!).'],
+    [ic('fire'), 'Streaks', 'Correct guesses in a row add a streak bonus: +50, then +100, up to +200. A miss resets it.'],
+    [ic('dice'), 'Double Down', 'Guessers can tap <b>Double Down</b> before locking in. Right = double points. Wrong = lose half the base points (never below 0).'],
+    [ic('masks'), 'Hot seat points', 'The hot seat earns <b>+50 for every guesser they fool</b>, up to +200 a round.'],
+    [ic('laugh'), 'Funniest vote', 'After the reveal, give one ' + ic('thumbup') + ' to the funniest guess (not your own). Each thumbs-up earns that player points and counts toward the Funniest award.'],
+    [ic('sparkle'), 'Twist rounds', '<b>Double Points</b>: everything is worth 2×. <b>Majority Rules</b>: everyone answers, even the hot seat, and matching the majority scores. <b>Family Challenge</b>: everyone votes for someone in the room, and the majority wins.'],
+    [ic('flagcheck'), 'Final Lap', 'The last lap, where everyone takes the hot seat one more time, is worth <b>2× points</b>. With one lap, only the very last round is doubled.'],
+    [ic('bot'), 'Bots &amp; Solo Play', 'Only 1 or 2 people around? Tap <b>+ Add Bot</b> in the lobby so you can start immediately with realistic bot answers and votes.'],
+    [ic('trophy'), 'Awards &amp; Scorecard', 'The podium hands out Knows You Best, Funniest, Mind Reader, Quick Draw, On Fire, Best Poker Face, Boldest Bettor and Most Fooled — plus a 1-tap PNG scorecard to drop in your group chat.'],
+    [ic('chat'), 'Chat & reactions', 'Chat with the room anytime. Links, emails and phone numbers are hidden, but no words are blocked. Use the emoji bar to react.'],
+    [ic('timer'), 'Pace', 'You have 30 seconds to answer (a bit more on chill, less on hasty). The round moves on as soon as everyone locks in.'],
   ];
 
   function howtoHtml() {
     if (!store.howto) return '';
-    return `<div class="modal-back" data-act="howto-close"><div class="modal" role="dialog" aria-modal="true" aria-label="How to play"><div class="modal-head"><h2>How to play</h2><button type="button" class="icon-btn" data-act="howto-close" aria-label="Close">✕</button></div><div class="modal-body">${HOWTO.map(([e, t, b]) => `<div class="rule"><div class="rule-emoji">${e}</div><div><b>${t}</b><p>${b}</p></div></div>`).join('')}</div></div></div>`;
+    return `<div class="modal-back" data-act="howto-close"><div class="modal" role="dialog" aria-modal="true" aria-label="How to play"><div class="modal-head"><h2>How to play</h2><button type="button" class="icon-btn" data-act="howto-close" aria-label="Close">${ic('close')}</button></div><div class="modal-body">${HOWTO.map(([e, t, b]) => `<div class="rule"><div class="rule-emoji">${e}</div><div><b>${t}</b><p>${b}</p></div></div>`).join('')}</div></div></div>`;
   }
 
   function chatHtml(s) {
     if (!store.chatOpen || !s || s.role === 'tv') return '';
     const msgs = (s.chat || []).map((m) => `<div class="msg ${m.id === s.you ? 'mine' : ''}"><span class="msg-who" style="color:${esc(m.color)}">${avImg(m.emoji)} ${esc(m.nickname)}</span><span class="msg-text">${esc(m.text)}</span></div>`).join('') || '<p class="hint">No messages yet. Say hi!</p>';
-    const reacts = (window.REACTIONS || []).slice(0, 11).map((r) => `<button type="button" class="react small" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('');
-    return `<aside class="chat" aria-label="Room chat"><div class="chat-head"><b>💬 Room chat</b><button type="button" class="icon-btn" data-act="chat" aria-label="Close chat">✕</button></div><div class="chat-list" id="chat-list">${msgs}</div><div class="chat-reacts">${reacts}</div><form class="chat-form" id="chat-form"><input id="chat-input" maxlength="140" autocomplete="off" placeholder="Say something…" value="${esc(store.chatDraft || '')}"><button class="btn small" type="submit">Send</button></form></aside>`;
+    const reacts = (window.REACTIONS || []).slice(0, 11).map((r) => `<button type="button" class="react small" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${rx(r.id)}</button>`).join('');
+    return `<aside class="chat" aria-label="Room chat"><div class="chat-head"><b>${ic('chat')} Room chat</b><button type="button" class="icon-btn" data-act="chat" aria-label="Close chat">${ic('close')}</button></div><div class="chat-list" id="chat-list">${msgs}</div><div class="chat-reacts">${reacts}</div><form class="chat-form" id="chat-form"><input id="chat-input" maxlength="140" autocomplete="off" placeholder="Say something…" value="${esc(store.chatDraft || '')}"><button class="btn small" type="submit">Send</button></form></aside>`;
   }
 
   function paintOverlays(s) {
@@ -1192,9 +1196,9 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       ctx.font = '800 24px system-ui, -apple-system, sans-serif';
       ctx.fillText(medal, x + w / 2, y + h - 24);
     };
-    drawStand(p2, 74, 310, 290, 250, '#e8f4f2', '🥈 #2');
-    drawStand(p1, 386, 260, 308, 300, '#ffe399', '🥇 #1 CHAMPION');
-    drawStand(p3, 716, 330, 290, 230, '#ffe8d6', '🥉 #3');
+    drawStand(p2, 74, 310, 290, 250, '#e8f4f2', '#2');
+    drawStand(p1, 386, 260, 308, 300, '#ffe399', '#1 CHAMPION');
+    drawStand(p3, 716, 330, 290, 230, '#ffe8d6', '#3');
 
     // Superlative Awards (up to 6 earned)
     const earned = ((s.final.special || []).filter((a) => a.winners && a.winners.length)).slice(0, 6);
@@ -1203,7 +1207,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       ctx.textAlign = 'left';
       ctx.fillStyle = '#261c15';
       ctx.font = '900 32px system-ui, -apple-system, sans-serif';
-      ctx.fillText('🏆 Superlative Awards', 74, cursorY);
+      ctx.fillText('Superlative Awards', 74, cursorY);
       cursorY += 24;
       earned.forEach((a, i) => {
         const col = i % 2;
@@ -1218,7 +1222,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
         ctx.stroke();
 
         ctx.font = '40px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
-        ctx.fillText(a.unit || '🏆', bx + 20, by + 62);
+        ctx.fillText('*', bx + 20, by + 62);
         ctx.fillStyle = '#261c15';
         ctx.font = '800 24px system-ui, -apple-system, sans-serif';
         ctx.fillText(a.title, bx + 78, by + 40);
@@ -1236,7 +1240,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       ctx.textAlign = 'left';
       ctx.fillStyle = '#261c15';
       ctx.font = '900 30px system-ui, -apple-system, sans-serif';
-      ctx.fillText('📊 Final Standings', 74, cursorY);
+      ctx.fillText('Final Standings', 74, cursorY);
       cursorY += 20;
       rest.forEach((p, idx) => {
         const col = idx % 2;

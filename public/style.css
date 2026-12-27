@@ -622,3 +622,19 @@ body {
 .emoji-picker button:hover .rav img,.pick-emoji:hover .rav img,.av-btn:hover .rav img{animation:rav-wiggle .6s ease-in-out}
 .emoji-picker button.sel .rav img,.pick-emoji.on .rav img,.av-btn.active .rav img{animation:rav-pop .5s cubic-bezier(.2,1.6,.4,1) both}
 @media (prefers-reduced-motion:reduce){ .rav img{animation:none!important} }
+
+/* ---------- Phone lobby: keep all 12 characters above the fixed "Need 2 players" bar ---------- */
+.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+.react .ic, .icon-btn .ic { width: 1.35em; height: 1.35em; vertical-align: -0.25em; }
+.rule-emoji .ic, .award-emoji .ic { width: 1.2em; height: 1.2em; }
+.floater .ic { width: 1em; height: 1em; }
+@media (max-width: 480px) {
+  body:has(.go-bar) .main { padding-top: 6px; }
+  body:has(.go-bar) .topbar { padding: 6px 0; }
+  body:has(.go-bar) .code-row { margin: 4px 0 8px; }
+  body:has(.go-bar) .code-tile { width: 54px; height: 60px; font-size: 2rem; }
+  .lobby-actions { flex-wrap: nowrap; gap: 8px; }
+  .lobby-actions .btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+  body:has(.go-bar) .card { padding: 12px 14px; margin-top: 10px; }
+  body:has(.go-bar) .players { margin: 6px 0; }
+}
