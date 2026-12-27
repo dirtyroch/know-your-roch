@@ -587,3 +587,38 @@ body {
   .final-actions { flex-direction: row; flex-wrap: wrap; }
   .final-actions > .btn { flex: 1 1 200px; }
 }
+
+/* ---------- Picture-book character avatars ---------- */
+.av-inline{display:inline-block;width:1.5em;height:1.5em;vertical-align:-0.4em;border-radius:50%;overflow:hidden;margin-right:2px;background:#f3ead6}
+.av-inline img{display:block;width:100%;height:100%;object-fit:cover}
+.av-pod{width:64px;height:64px;border-radius:50%;vertical-align:middle;margin:0 auto 4px}
+.hot .av-inline{width:1.6em;height:1.6em}
+.look-preview{overflow:hidden;padding:0}
+.look-preview .rav{display:block;width:100%;height:100%}
+.look-preview .rav img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pick-emoji{padding:2px;overflow:hidden;background:#f3ead6}
+.pick-emoji .rav{display:block;width:100%;height:100%}
+.pick-emoji .rav img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.pick-emoji.on{background:#f3ead6}
+
+/* ---------- Character animations: gentle staggered idle bob in picker + lobby, pop on select ---------- */
+.rav img{transform-origin:50% 85%}
+@keyframes rav-bob{0%,100%{transform:translateY(0) scale(1,1) rotate(0)}30%{transform:translateY(-3px) scale(1.04,.96) rotate(-2deg)}60%{transform:translateY(-1px) scale(.98,1.02) rotate(2deg)}}
+@keyframes rav-pop{0%{transform:scale(.6) rotate(-12deg)}55%{transform:scale(1.22) rotate(7deg)}80%{transform:scale(.94) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes rav-wiggle{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-10deg) scale(1.08)}40%{transform:rotate(9deg) scale(1.08)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.emoji-picker button .rav img,.pick-emoji .rav img,.av-btn .rav img,
+#avatar-preview .rav img,.look-preview .rav img,
+.player-list .avatar .rav img,.players .rav img,.seat-list .avatar .rav img,.seat-list .rav img{animation:rav-bob 2.6s ease-in-out infinite}
+.emoji-picker button:nth-child(6n+2) .rav img,.pick-emoji:nth-child(6n+2) .rav img,.av-btn:nth-child(6n+2) .rav img,
+.player-list li:nth-child(6n+2) .rav img,.players li:nth-child(6n+2) .rav img,.seat-list li:nth-child(6n+2) .rav img{animation-delay:.2s}
+.emoji-picker button:nth-child(6n+3) .rav img,.pick-emoji:nth-child(6n+3) .rav img,.av-btn:nth-child(6n+3) .rav img,
+.player-list li:nth-child(6n+3) .rav img,.players li:nth-child(6n+3) .rav img,.seat-list li:nth-child(6n+3) .rav img{animation-delay:.4s}
+.emoji-picker button:nth-child(6n+4) .rav img,.pick-emoji:nth-child(6n+4) .rav img,.av-btn:nth-child(6n+4) .rav img,
+.player-list li:nth-child(6n+4) .rav img,.players li:nth-child(6n+4) .rav img,.seat-list li:nth-child(6n+4) .rav img{animation-delay:.6s}
+.emoji-picker button:nth-child(6n+5) .rav img,.pick-emoji:nth-child(6n+5) .rav img,.av-btn:nth-child(6n+5) .rav img,
+.player-list li:nth-child(6n+5) .rav img,.players li:nth-child(6n+5) .rav img,.seat-list li:nth-child(6n+5) .rav img{animation-delay:.8s}
+.emoji-picker button:nth-child(6n) .rav img,.pick-emoji:nth-child(6n) .rav img,.av-btn:nth-child(6n) .rav img,
+.player-list li:nth-child(6n) .rav img,.players li:nth-child(6n) .rav img,.seat-list li:nth-child(6n) .rav img{animation-delay:1s}
+.emoji-picker button:hover .rav img,.pick-emoji:hover .rav img,.av-btn:hover .rav img{animation:rav-wiggle .6s ease-in-out}
+.emoji-picker button.sel .rav img,.pick-emoji.on .rav img,.av-btn.active .rav img{animation:rav-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@media (prefers-reduced-motion:reduce){ .rav img{animation:none!important} }

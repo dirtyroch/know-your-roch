@@ -1,5 +1,9 @@
 (function () {
   'use strict';
+  const AV = window.RochAvatars;
+  const avImg = (e, cls) => AV.img(e, 'av-inline' + (cls ? ' ' + cls : ''));
+  const AVN = (e) => AV.name(e);
+
 
   const cfg = window.KYR_CONFIG || {
     name: 'Know Your Roch',
@@ -236,7 +240,7 @@
         </div>
         <ul class="players">${s.players.map((p) => `<li class="player ${p.connected ? '' : 'off'}" data-player="${esc(p.id)}">
           <span class="dot" style="background:${esc(p.color)}"></span>
-          <span>${p.emoji} ${esc(p.nickname)}${p.isBot ? ' <span class="bot-tag">BOT</span>' : ''}${p.host ? ' · host' : ''}${p.id === s.you ? ' · you' : ''}</span>
+          <span>${avImg(p.emoji)} ${esc(p.nickname)}${p.isBot ? ' <span class="bot-tag">BOT</span>' : ''}${p.host ? ' · host' : ''}${p.id === s.you ? ' · you' : ''}</span>
           ${host && !p.host ? `<button class="kick" type="button" data-act="kick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.nickname)}">✕</button>` : ''}
         </li>`).join('') || '<li>Waiting for phones…</li>'}</ul>
         <p class="hint">Playing solo or with 1 friend? Tap <b>+ Add Bot</b> to jump right in! Same nickname on refresh hops back into your seat.</p>
@@ -309,7 +313,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const q = s.round.question;
     const credit = q.byName ? `<p class="credit">question by ${esc(q.byName)}</p>` : '';
     return `<p class="eyebrow">${esc(q.categoryLabel || '')}</p>
-      <div class="hot">Hot seat · ${esc(s.round.hotSeat.emoji || '')} ${esc(s.round.hotSeat.nickname)}</div>
+      <div class="hot">Hot seat · ${avImg(s.round.hotSeat.emoji)} ${esc(s.round.hotSeat.nickname)}</div>
       <h2 class="prompt">${esc(q.prompt)}</h2>
       ${credit}`;
   }
@@ -375,7 +379,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
   function waiting(s) {
     const locked = new Set(s.round.lockedIds);
     return `<ul class="players">${s.players.map((p) =>
-      `<li class="player ${locked.has(p.id) ? '' : 'off'}" data-wait="${esc(p.id)}">${p.emoji} ${esc(p.nickname)} · <span data-status>${locked.has(p.id) ? 'in' : 'thinking'}</span></li>`).join('')}</ul>`;
+      `<li class="player ${locked.has(p.id) ? '' : 'off'}" data-wait="${esc(p.id)}">${avImg(p.emoji)} ${esc(p.nickname)} · <span data-status>${locked.has(p.id) ? 'in' : 'thinking'}</span></li>`).join('')}</ul>`;
   }
   function tvAnswer(s) {
     return `${shell(s)}<main class="main">
@@ -419,7 +423,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
       </main>${soundbar()}`;
     }
     const cards = rev.guesses.map((g, i) => `<article class="guess-card ${g.correct ? 'correct' : 'miss'}" style="--i:${i}">
-      <div class="who">${g.emoji || ''} ${esc(g.nickname)}</div>
+      <div class="who">${avImg(g.emoji)} ${esc(g.nickname)}</div>
       <div class="said">${esc(g.label)}</div>
       <div class="pts">${g.gain > 0 ? `+${g.gain}` : g.gain < 0 ? `−${-g.gain}` : g.correct ? '+0' : 'miss'}${g.speed ? ` · ⚡ fast +${g.speed}` : ''}${g.bonus ? ` · 🔥 streak +${g.bonus}` : ''}${g.doubled ? ' · 🎲 2×' : ''}${g.streak >= 2 && g.correct ? ` · x${g.streak}` : ''}</div>
       ${voteRow(s, g)}
@@ -442,7 +446,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
   function finalScreen(s) {
     const places = s.final.podium;
     const byRank = (rank) => places.filter((p) => p.rank === rank);
-    const block = (rank, cls) => byRank(rank).map((p) => `<div class="place ${cls}"><div>${p.emoji || ''}</div><div>${esc(p.nickname)}</div><div class="score">${p.score}</div><div>#${rank}</div></div>`).join('');
+    const block = (rank, cls) => byRank(rank).map((p) => `<div class="place ${cls}"><div>${avImg(p.emoji, 'av-pod')}</div><div>${esc(p.nickname)}</div><div class="score">${p.score}</div><div>#${rank}</div></div>`).join('');
     const awards = s.final.awards.map((a) => {
       const who = a.guessers.length ? a.guessers.map((g) => esc(g.nickname)).join(' & ') : 'Nobody landed one yet';
       return `<div class="award"><div><b>${esc(a.subjectName)}</b><div class="sub">Knows you best</div></div><div>${who}${a.correct ? ` · ${a.correct} right` : ''}</div></div>`;
@@ -989,9 +993,9 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
   function lookCard(s) {
     const me = s.players.find((p) => p.id === s.you);
     if (!me || !s.looks) return '';
-    const avatars = s.looks.avatars.map((e) => `<button type="button" class="pick-emoji ${me.emoji === e ? 'on' : ''}" data-act="avatar" data-emoji="${esc(e)}" aria-label="Avatar ${esc(e)}" aria-pressed="${me.emoji === e}">${e}</button>`).join('');
+    const avatars = s.looks.avatars.map((e) => `<button type="button" class="pick-emoji ${me.emoji === e ? 'on' : ''}" data-act="avatar" data-emoji="${esc(e)}" aria-label="${esc(AVN(e))}" title="${esc(AVN(e))}" aria-pressed="${me.emoji === e}">${AV.img(e)}</button>`).join('');
     const colors = s.looks.colors.map((c) => `<button type="button" class="pick-color ${me.color === c ? 'on' : ''}" data-act="color" data-color="${esc(c)}" style="background:${esc(c)}" aria-label="Color ${esc(c)}" aria-pressed="${me.color === c}"></button>`).join('');
-    return `<section class="card look"><h2>Your look <span class="look-preview" style="background:${esc(me.color)}">${me.emoji}</span></h2>
+    return `<section class="card look"><h2>Your character <span class="look-preview" style="background:${esc(me.color)}">${AV.img(me.emoji)}</span></h2>
       <div class="pick-row">${avatars}</div><div class="pick-row colors">${colors}</div></section>`;
   }
 
@@ -1014,7 +1018,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
     const list = (s.final && s.final.special) || [];
     if (!list.length) return '';
     const cards = list.map((a) => {
-      const who = a.winners.length ? a.winners.map((w) => `${w.emoji || ''} ${esc(w.nickname)}`).join(' & ') : 'Nobody yet';
+      const who = a.winners.length ? a.winners.map((w) => `${avImg(w.emoji)} ${esc(w.nickname)}`).join(' & ') : 'Nobody yet';
       return `<div class="award special ${a.winners.length ? '' : 'none'}"><div class="award-emoji">${a.unit}</div><div><b>${esc(a.title)}</b><div>${who}</div>${a.count ? `<div class="sub">${a.count} ${esc(a.note)}</div>` : ''}</div></div>`;
     }).join('');
     return `<section class="card"><h2>🏆 Awards</h2><div class="award-grid">${cards}</div></section>`;
@@ -1043,7 +1047,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
 
   function chatHtml(s) {
     if (!store.chatOpen || !s || s.role === 'tv') return '';
-    const msgs = (s.chat || []).map((m) => `<div class="msg ${m.id === s.you ? 'mine' : ''}"><span class="msg-who" style="color:${esc(m.color)}">${m.emoji || ''} ${esc(m.nickname)}</span><span class="msg-text">${esc(m.text)}</span></div>`).join('') || '<p class="hint">No messages yet. Say hi!</p>';
+    const msgs = (s.chat || []).map((m) => `<div class="msg ${m.id === s.you ? 'mine' : ''}"><span class="msg-who" style="color:${esc(m.color)}">${avImg(m.emoji)} ${esc(m.nickname)}</span><span class="msg-text">${esc(m.text)}</span></div>`).join('') || '<p class="hint">No messages yet. Say hi!</p>';
     const reacts = (window.REACTIONS || []).slice(0, 11).map((r) => `<button type="button" class="react small" data-act="react" data-id="${esc(r.id)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('');
     return `<aside class="chat" aria-label="Room chat"><div class="chat-head"><b>💬 Room chat</b><button type="button" class="icon-btn" data-act="chat" aria-label="Close chat">✕</button></div><div class="chat-list" id="chat-list">${msgs}</div><div class="chat-reacts">${reacts}</div><form class="chat-form" id="chat-form"><input id="chat-input" maxlength="140" autocomplete="off" placeholder="Say something…" value="${esc(store.chatDraft || '')}"><button class="btn small" type="submit">Send</button></form></aside>`;
   }
@@ -1177,7 +1181,7 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
 
       ctx.textAlign = 'center';
       ctx.font = '64px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif';
-      ctx.fillText(p.emoji || '🐦', x + w / 2, y + 74);
+      AV.draw(ctx, p.emoji, x + w / 2, y + 52, 36);
       ctx.fillStyle = '#261c15';
       ctx.font = '800 32px system-ui, -apple-system, sans-serif';
       ctx.fillText(String(p.nickname || '').slice(0, 14), x + w / 2, y + 124);
@@ -1245,7 +1249,9 @@ ${mine ? `<ul class="players" style="flex-direction:column;align-items:stretch">
         ctx.fillStyle = '#261c15';
         ctx.font = '700 22px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`#${p.rank} ${p.emoji || ''} ${String(p.nickname || '').slice(0, 14)}`, bx + 16, by + 31);
+        AV.draw(ctx, p.emoji, bx + 16 + ctx.measureText(`#${p.rank} `).width + 14, by + 23, 15);
+        ctx.fillStyle = '#261c15';
+        ctx.fillText(`#${p.rank}      ${String(p.nickname || '').slice(0, 14)}`, bx + 16, by + 31);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#e23d1b';
         ctx.font = '800 22px system-ui, -apple-system, sans-serif';

@@ -65,10 +65,13 @@ test('chat masks links, emails and phone numbers but blocks no words', () => {
 test('avatar picker accepts listed looks in the lobby only', () => {
   const room = createRoom('ROOM');
   const a = addPlayer(room, { playerId: 'player-a-aaaaaa', nickname: 'Ada' }).player;
-  assert.equal(setLook(room, a.id, { emoji: '🦖', color: a.color }).ok, true);
-  assert.equal(a.emoji, '🦖');
+  assert.equal(setLook(room, a.id, { emoji: 'fox', color: a.color }).ok, true);
+  assert.equal(a.emoji, 'fox');
+  // an old saved emoji buddy from an older client maps onto a picture-book character
+  assert.equal(setLook(room, a.id, { emoji: '🦖' }).ok, true);
+  assert.equal(a.emoji, 'rex');
   setLook(room, a.id, { emoji: '<x>' });
-  assert.equal(a.emoji, '🦖');
+  assert.equal(a.emoji, 'rex');
 });
 
 test('Double Down doubles a right guess and costs half the base on a wrong one, never below 0', () => {
