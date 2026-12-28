@@ -1,12 +1,12 @@
-// Roch Games picture-book characters. Player avatars are one of 12 flat characters (ids below),
+// Roch Games cutesy thick-outline characters (Rexy, Cluck, Patch, Ribbit, Toast, Noodle, Biscuit, Hoot, Pip, Oink, Astro, Boo). Player avatars are one of 12 flat characters (ids below),
 // drawn from /avatars/<id>.webp|png. Older saves and older clients may still send an emoji string;
 // normalize() maps those onto a character so nothing breaks.
 (function () {
   'use strict';
   const LIST = [
-    ['rex', 'Little Green T-Rex'], ['rooster', 'Sheriff Rooster'], ['bear', 'Charcoal Bear'], ['fox', 'Tangerine Fox'],
-    ['frog', 'Sage Frog'], ['cat', 'Mustard Cat'], ['puppy', 'Cream Puppy'], ['owl', 'Navy Owl'],
-    ['penguin', 'Slate Penguin'], ['pig', 'Warm-Pink Pig'], ['sheep', 'Cream Sheep'], ['ghost', 'Friendly Ghost'],
+    ['rex', 'Rexy'], ['rooster', 'Cluck'], ['bear', 'Patch'], ['fox', 'Toast'],
+    ['frog', 'Ribbit'], ['cat', 'Noodle'], ['puppy', 'Biscuit'], ['owl', 'Hoot'],
+    ['penguin', 'Pip'], ['pig', 'Oink'], ['sheep', 'Astro'], ['ghost', 'Boo'],
   ];
   const IDS = LIST.map(c => c[0]);
   const NAMES = Object.fromEntries(LIST);

@@ -638,3 +638,118 @@ body {
   body:has(.go-bar) .card { padding: 12px 14px; margin-top: 10px; }
   body:has(.go-bar) .players { margin: 6px 0; }
 }
+
+/* =====================================================================
+   Craft Paper & Sticker Zine (Style 5) — warm craft paper, chunky navy ink
+   borders, hard offset shadows, cobalt/coral/gold cut-paper sticker accents.
+   ===================================================================== */
+:root {
+  --ink: #1B2A4A;
+  --paper: #F5EFE2;
+  --card: #FBF6EC;
+  --coral: #E4573D;
+  --gold: #E2B13A;
+  --teal: #1F6F6F;
+  --grape: #2457C5;
+  --line: #1B2A4A;
+  --shadow: 4px 5px 0 #1B2A4A;
+  --display: "Archivo Black", "Arial Black", "Trebuchet MS", sans-serif;
+  --body: Nunito, "Avenir Next", "Segoe UI", sans-serif;
+}
+html, body { background-color: #F5EFE2; overflow-x: hidden; }
+body {
+  color: var(--ink);
+  background-color: #F5EFE2;
+  background-image: url("/img/paper.png");
+  background-size: 256px 256px;
+}
+body::before, body::after { content: ""; position: fixed; z-index: 0; pointer-events: none; }
+body::before { left: -120px; top: 40%; width: 190px; height: 160px; background: #2457C5; border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%; transform: rotate(-18deg); box-shadow: 3px 4px 0 rgba(27,42,74,.18); }
+body::after { right: -96px; top: 62%; width: 140px; height: 125px; background: #E4573D; border-radius: 48% 52% 40% 60% / 55% 42% 58% 45%; transform: rotate(16deg); box-shadow: 3px 4px 0 rgba(27,42,74,.16); }
+#app { position: relative; z-index: 1; }
+
+h1, h2, .prompt, .topbar strong, .guess-card .said, .truth strong, .place .score { font-weight: 400; letter-spacing: -0.01em; }
+h1 { color: #1B2A4A; }
+
+.home-hero {
+  position: relative;
+  background: #FBF6EC;
+  border: 3px solid #1B2A4A;
+  border-radius: 4px 18px 6px 16px;
+  box-shadow: 5px 6px 0 #1B2A4A;
+}
+.home-hero::before {
+  content: "";
+  position: absolute; left: 50%; top: -11px;
+  width: 86px; height: 20px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(36, 87, 197, .5);
+  border: 1px solid rgba(27,42,74,.15);
+}
+.mascot { filter: drop-shadow(2px 3px 0 rgba(27,42,74,.14)); }
+.pill-eyebrow {
+  background: #2F6B45;
+  color: #FFF6EA;
+  border: 2.5px solid #1B2A4A;
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 #1B2A4A;
+  transform: rotate(-1.2deg);
+}
+.home-steps span {
+  background: #FBF6EC;
+  border: 2px solid #1B2A4A;
+  border-radius: 3px 10px 3px 8px;
+  box-shadow: 2px 2px 0 #1B2A4A;
+  color: #1B2A4A;
+}
+.tag { color: #3B4560; }
+
+.btn, .opt, .chip, .code-tile, .react {
+  border: 3px solid #1B2A4A;
+  box-shadow: 4px 4px 0 #1B2A4A;
+}
+.btn { background: #E4573D; color: #FFF8EE; border-radius: 3px 12px 4px 10px; }
+.btn.secondary { background: #E2B13A; color: #1B2A4A; }
+.btn.ghost, .btn.small { background: #FBF6EC; color: #1B2A4A; box-shadow: 3px 3px 0 #1B2A4A; }
+.btn.primary-cta {
+  background: #E4573D;
+  color: #FFF8EE;
+  border: 3px solid #1B2A4A;
+  border-radius: 3px 12px 4px 10px;
+  box-shadow: 4px 5px 0 #1B2A4A;
+}
+.btn.primary-cta:active { box-shadow: 2px 2px 0 #1B2A4A; }
+.btn.primary-cta-sm { background: #E4573D; color: #FFF8EE; box-shadow: 3px 3px 0 #1B2A4A; }
+.btn.util {
+  background: #FBF6EC;
+  color: #1B2A4A;
+  border: 2.5px solid #1B2A4A;
+  border-radius: 3px 10px 3px 8px;
+  box-shadow: 3px 3px 0 #1B2A4A;
+}
+.card {
+  background: #FBF6EC;
+  border: 3px solid #1B2A4A;
+  border-radius: 4px 18px 6px 16px;
+  box-shadow: 5px 6px 0 #1B2A4A;
+  color: #1B2A4A;
+}
+input[type="text"], input[type="number"], select, textarea {
+  border-color: #1B2A4A;
+  background: #FFFDF8;
+  color: #1B2A4A;
+}
+.icon-btn { border: 2.5px solid #1B2A4A; background: #F7F1E4; color: #1B2A4A; border-radius: 8px; box-shadow: 3px 3px 0 #1B2A4A; }
+.btn-bot { background: #2457C5; color: #FFF8EE; border: 2.5px solid #1B2A4A; box-shadow: 2px 2px 0 #1B2A4A; }
+.go-bar { background: rgba(245,239,226,.97); border-top: 3px solid #1B2A4A; }
+.guess-card, .truth { border: 3px solid #1B2A4A; box-shadow: 4px 5px 0 #1B2A4A; }
+.truth { background: #E2B13A; box-shadow: 4px 5px 0 #1B2A4A; }
+.modal { background: #FBF6EC; border: 3px solid #1B2A4A; border-radius: 4px 18px 6px 16px; box-shadow: 5px 6px 0 #1B2A4A; }
+.chat { border: 3px solid #1B2A4A; box-shadow: 4px 5px 0 #1B2A4A; background: #FBF6EC; }
+
+/* character choice grid */
+.pick-emoji { background: #EAF3FB; border: 2px solid rgba(27,42,74,.3); }
+.pick-emoji.on { background: #FFF3CF; border-color: #1B2A4A; box-shadow: 0 0 0 2px #1B2A4A; }
+.look-preview { border-color: #1B2A4A; background: #1A84D4; }
+input:not([type]),input[type="text"]{border:3px solid #1B2A4A;border-radius:3px;background:#FFFDF8;color:#1B2A4A;box-shadow:3px 3px 0 #1B2A4A}
+label.field input{width:100%}
